@@ -34,6 +34,7 @@
   .redes { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:6px 0 12px; }
   .redes a { text-decoration:none; background:var(--gold); color:var(--brand-dark); font-weight:700; padding:9px 14px; border-radius:22px; font-size:.9rem; }
 </style>
+<script data-goatcounter="https://wfstore.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header>
@@ -89,16 +90,9 @@ const REDES = [
   ["Messenger", "https://m.me/1365820146614680"],
   ["TikTok", ""]
 ];
-const GOATCOUNTER = "wfstore";
 document.querySelectorAll("[data-redes]").forEach(el => {
   el.innerHTML = REDES.filter(r => r[1]).map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("");
 });
-if (GOATCOUNTER) {
-  const gc = document.createElement("script");
-  gc.async = true; gc.src = "https://gc.zgo.at/count.js";
-  gc.dataset.goatcounter = `https://${GOATCOUNTER}.goatcounter.com/count`;
-  document.head.appendChild(gc);
-}
 
 // Sugerencias de productos y producto pre-llenado (?p=SKU)
 (async () => {

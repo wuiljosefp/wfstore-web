@@ -70,6 +70,7 @@
   .detalle .btn { margin-top:8px; }
   .flotante { position:fixed; right:16px; bottom:16px; background:var(--wa); color:#fff; text-decoration:none; font-weight:700; padding:14px 18px; border-radius:30px; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:10; }
 </style>
+<script data-goatcounter="https://wfstore.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header>
@@ -122,16 +123,8 @@ const CONFIG = {
     ["Facebook", "https://www.facebook.com/1365820146614680"],
     ["Messenger", "https://m.me/1365820146614680"],
     ["TikTok", ""]
-  ],
-  // Contador de visitas gratis (goatcounter.com). Código de la cuenta: https://CODIGO.goatcounter.com
-  goatcounter: "wfstore"
+  ]
 };
-if (CONFIG.goatcounter) {
-  const gc = document.createElement("script");
-  gc.async = true; gc.src = "https://gc.zgo.at/count.js";
-  gc.dataset.goatcounter = `https://${CONFIG.goatcounter}.goatcounter.com/count`;
-  document.head.appendChild(gc);
-}
 // Registra clics de WhatsApp y redes como eventos en el contador
 document.addEventListener("click", e => {
   const a = e.target.closest("a"); if (!a || !window.goatcounter || !window.goatcounter.count) return;
