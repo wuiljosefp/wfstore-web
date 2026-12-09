@@ -87,6 +87,16 @@ def main():
             w.writeheader()
         w.writerows(cambios)
 
+    # Logo del negocio (para usarlo local en la web)
+    foto = ((datos.get("partner") or {}).get("negocio") or {}).get("foto")
+    if foto:
+        try:
+            req = urllib.request.Request("https://fjmendez.app" + foto, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=60) as r, open(os.path.join(DATA, "logo.webp"), "wb") as f:
+                f.write(r.read())
+        except Exception as e:
+            print("No se pudo bajar el logo:", e)
+
     print(f"{len(actuales)} productos, {len(cambios)} cambios registrados ({fecha}).")
 
 
