@@ -8,24 +8,25 @@
 <meta property="og:title" content="WF Store · Tu asesor de tecnología">
 <meta property="og:description" content="Productos nuevos, sellados y con garantía. Precios actualizados todos los días. Pedí por WhatsApp.">
 <style>
-  :root { --brand:#6467AA; --brand-dark:#4b4e8a; --wa:#25D366; --bg:#f5f6fb; --text:#1d1f33; --muted:#6b6e85; --card:#fff; }
+  :root { --brand:#5410F6; --brand-dark:#4A0BDB; --gold:#FFDE3A; --wa:#25D366; --bg:#f6f3ff; --text:#1d1240; --muted:#6a6385; --card:#fff; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
   a { color:inherit; }
-  header { background:var(--brand); color:#fff; padding:28px 16px 22px; text-align:center; }
-  header img { width:72px; height:72px; border-radius:50%; background:#fff; object-fit:cover; }
+  header { background:linear-gradient(135deg,var(--brand),var(--brand-dark)); color:#fff; padding:28px 16px 22px; text-align:center; }
+  header img { width:84px; height:84px; border-radius:50%; background:#fff; object-fit:cover; border:3px solid var(--gold); }
   header h1 { margin:10px 0 4px; font-size:1.7rem; }
   header p { margin:4px 0; opacity:.92; }
   .badges { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
-  .badges span { background:rgba(255,255,255,.18); padding:5px 11px; border-radius:20px; font-size:.85rem; }
+  .badges span { background:rgba(255,222,58,.95); color:var(--brand-dark); font-weight:600; padding:5px 11px; border-radius:20px; font-size:.85rem; }
   nav { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #e4e5ef; overflow-x:auto; white-space:nowrap; padding:8px 10px; }
-  nav a { display:inline-block; text-decoration:none; padding:6px 12px; margin-right:4px; border-radius:16px; background:var(--bg); font-size:.9rem; }
+  nav a { display:inline-block; text-decoration:none; padding:6px 12px; margin-right:4px; border-radius:16px; background:var(--bg); color:var(--brand-dark); font-weight:600; font-size:.9rem; }
+  nav a:hover { background:var(--gold); }
   main { max-width:1100px; margin:0 auto; padding:12px 14px 90px; }
   .buscar { background:#fff; border-radius:14px; padding:16px; margin:14px 0 6px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
   .buscar h2 { margin:0 0 4px; font-size:1.15rem; }
   .buscar p { margin:0 0 10px; color:var(--muted); font-size:.92rem; }
   .buscar input { width:100%; padding:12px 14px; font-size:1rem; border:1px solid #d6d8e6; border-radius:10px; }
-  section h2 { font-size:1.25rem; margin:26px 0 10px; }
+  section h2 { font-size:1.25rem; margin:26px 0 10px; color:var(--brand-dark); border-left:5px solid var(--gold); padding-left:10px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
   .card { background:var(--card); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 1px 3px rgba(0,0,0,.07); }
   .card img { width:100%; aspect-ratio:1; object-fit:contain; background:#fff; padding:10px; }
@@ -35,18 +36,22 @@
   .precio { font-size:1.35rem; font-weight:700; color:var(--brand-dark); }
   .garantia { font-size:.78rem; color:var(--muted); }
   .btn { display:block; text-align:center; text-decoration:none; background:var(--wa); color:#fff; font-weight:600; padding:10px; border-radius:10px; font-size:.92rem; }
-  .btn.alt { background:var(--brand); }
+  .btn.alt { background:var(--gold); color:var(--brand-dark); }
   .pedido { font-size:1rem; font-weight:600; color:var(--brand); }
   .ver-mas { margin-top:10px; text-align:right; font-size:.9rem; }
   .ver-mas a { color:var(--brand-dark); }
   #resultados .vacio, .estado { color:var(--muted); padding:10px 2px; }
-  footer { text-align:center; color:var(--muted); font-size:.82rem; padding:20px 16px 100px; }
+  footer { text-align:center; color:#e9e2ff; font-size:.82rem; padding:26px 16px 100px; background:var(--brand-dark); }
+  .redes { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:6px 0 16px; }
+  .redes a { text-decoration:none; background:var(--gold); color:var(--brand-dark); font-weight:700; padding:9px 14px; border-radius:22px; font-size:.9rem; }
+  header .redes a { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.4); font-weight:600; padding:6px 12px; font-size:.85rem; }
+  footer h3 { color:var(--gold); margin:0 0 8px; }
   .flotante { position:fixed; right:16px; bottom:16px; background:var(--wa); color:#fff; text-decoration:none; font-weight:700; padding:14px 18px; border-radius:30px; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:10; }
 </style>
 </head>
 <body>
 <header>
-  <img id="logo" src="https://fjmendez.app/negocio/75/c2b9c9d3c3bb7ce9.webp" alt="WF Store">
+  <img id="logo" src="data/logo.webp" alt="WF Store">
   <h1>WF Store</h1>
   <p>Tu asesor de tecnología en Nicaragua</p>
   <p>Pedido directo al distribuidor: nuevo, sellado y con garantía</p>
@@ -55,6 +60,7 @@
     <span>Entrega en Managua y departamentos</span>
     <span>Precios actualizados todos los días</span>
   </div>
+  <div class="redes" data-redes style="margin-top:14px"></div>
 </header>
 <nav id="menu"></nav>
 <main>
@@ -67,6 +73,8 @@
   <div id="destacados"><p class="estado">Cargando productos…</p></div>
 </main>
 <footer>
+  <h3>Seguinos y escribinos</h3>
+  <div class="redes" data-redes></div>
   <p id="actualizado"></p>
   <p>Precios en dólares, sujetos a cambio sin previo aviso. Confirmá disponibilidad y precio final por WhatsApp.</p>
   <p>WF Store · WhatsApp +505 7724 5711</p>
@@ -85,8 +93,19 @@ const CONFIG = {
   // Productos fijos por categoría (por SKU). Si una categoría no tiene, se muestran los 3 más baratos.
   // Ejemplo: SMARTPHONE: ["4894947120909", "8806097667360", "..."]
   fijos: {},
-  ocultarCategorias: []
+  ocultarCategorias: [],
+  // Plataformas digitales de WF Store (las que estén vacías no se muestran)
+  redes: [
+    ["WhatsApp", "https://wa.me/50577245711"],
+    ["Facebook", "https://www.facebook.com/1365820146614680"],
+    ["Messenger", "https://m.me/1365820146614680"],
+    ["TikTok", ""],
+    ["Catálogo completo", "https://fjmendez.app/c/wfstoreni"]
+  ]
 };
+document.querySelectorAll("[data-redes]").forEach(el => {
+  el.innerHTML = CONFIG.redes.filter(r => r[1]).map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("");
+});
 
 const $ = s => document.querySelector(s);
 const waLink = txt => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`;
