@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedí tu descuento especial · WF Store</title>
+<meta name="description" content="Contanos qué querés comprar y te mandamos un descuento especial por WhatsApp.">
+<meta property="og:title" content="Pedí tu descuento especial · WF Store">
+<style>
+  :root { --brand:#5410F6; --brand-dark:#4A0BDB; --gold:#FFDE3A; --wa:#25D366; --bg:#f6f3ff; --text:#1d1240; --muted:#6a6385; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { background:linear-gradient(135deg,var(--brand),var(--brand-dark)); color:#fff; text-align:center; padding:26px 16px 30px; }
+  header img { width:76px; height:76px; border-radius:50%; background:#fff; border:3px solid var(--gold); object-fit:cover; }
+  header h1 { margin:10px 0 6px; font-size:1.6rem; }
+  header h1 span { color:var(--gold); }
+  header p { margin:4px auto; max-width:520px; opacity:.95; }
+  .volver { display:inline-block; margin-top:12px; color:#fff; font-size:.9rem; }
+  main { max-width:560px; margin:-14px auto 0; padding:0 14px 90px; }
+  form { background:#fff; border-radius:16px; padding:18px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  label { display:block; font-weight:600; margin:14px 0 6px; font-size:.95rem; }
+  label:first-child { margin-top:0; }
+  input, select, textarea { width:100%; padding:12px; font-size:1rem; border:1px solid #d6d0ee; border-radius:10px; font-family:inherit; background:#fff; }
+  textarea { min-height:80px; resize:vertical; }
+  .opciones { display:flex; flex-wrap:wrap; gap:8px; }
+  .opciones label { margin:0; font-weight:500; background:var(--bg); border:1px solid #d6d0ee; border-radius:20px; padding:8px 14px; cursor:pointer; }
+  .opciones input { width:auto; margin-right:6px; }
+  button { margin-top:20px; width:100%; background:var(--wa); color:#fff; border:0; border-radius:12px; padding:15px; font-size:1.05rem; font-weight:700; cursor:pointer; }
+  .nota { color:var(--muted); font-size:.85rem; text-align:center; margin-top:12px; }
+  .beneficios { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:16px 0; text-align:center; font-size:.85rem; }
+  .beneficios div { background:#fff; border-radius:12px; padding:10px 6px; border-top:4px solid var(--gold); }
+  footer { text-align:center; color:#e9e2ff; font-size:.82rem; padding:26px 16px 40px; background:var(--brand-dark); }
+  footer h3 { color:var(--gold); margin:0 0 8px; }
+  .redes { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:6px 0 12px; }
+  .redes a { text-decoration:none; background:var(--gold); color:var(--brand-dark); font-weight:700; padding:9px 14px; border-radius:22px; font-size:.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <img src="data/logo.webp" alt="WF Store">
+  <h1>Pedí tu <span>descuento especial</span></h1>
+  <p>Contanos qué querés comprar y te mandamos por WhatsApp la mejor oferta que podamos darte.</p>
+  <a class="volver" href="./">← Volver a la tienda</a>
+</header>
+<main>
+  <div class="beneficios">
+    <div>Nuevo, sellado y con garantía</div>
+    <div>Financiado con tarjeta o Credex</div>
+    <div>Entrega en Managua y departamentos</div>
+  </div>
+  <form id="f">
+    <label for="nombre">Tu nombre</label>
+    <input id="nombre" required autocomplete="name" placeholder="Ej: María López">
+
+    <label for="producto">¿Qué producto querés?</label>
+    <input id="producto" required list="lista" placeholder="Ej: Galaxy A17, TV 50 pulgadas, perfume…" autocomplete="off">
+    <datalist id="lista"></datalist>
+
+    <label for="cantidad">Cantidad</label>
+    <select id="cantidad"><option>1</option><option>2</option><option>3</option><option>4 o más</option></select>
+
+    <label>¿Cómo pensás pagar?</label>
+    <div class="opciones">
+      <label><input type="radio" name="pago" value="Contado" checked>Contado</label>
+      <label><input type="radio" name="pago" value="Tarjeta de crédito">Tarjeta</label>
+      <label><input type="radio" name="pago" value="Credex">Credex</label>
+    </div>
+
+    <label for="zona">¿Dónde lo recibís?</label>
+    <input id="zona" required placeholder="Ej: Managua, Masaya, Tipitapa…">
+
+    <label for="nota">Algo más (opcional)</label>
+    <textarea id="nota" placeholder="Ej: lo necesito para el 24, vi un precio más bajo en otro lado…"></textarea>
+
+    <button type="submit">Pedir mi descuento por WhatsApp</button>
+    <p class="nota">Se abre WhatsApp con tu pedido listo para enviar. No guardamos tus datos en esta página.</p>
+  </form>
+</main>
+<footer>
+  <h3>Seguinos y escribinos</h3>
+  <div class="redes" data-redes></div>
+  <p>WF Store · WhatsApp +505 7724 5711</p>
+</footer>
+<script>
+const WA = "50577245711";
+const REDES = [
+  ["WhatsApp", "https://wa.me/50577245711"],
+  ["Facebook", "https://www.facebook.com/1365820146614680"],
+  ["Messenger", "https://m.me/1365820146614680"],
+  ["TikTok", ""]
+];
+const GOATCOUNTER = "wfstore";
+document.querySelectorAll("[data-redes]").forEach(el => {
+  el.innerHTML = REDES.filter(r => r[1]).map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("");
+});
+if (GOATCOUNTER) {
+  const gc = document.createElement("script");
+  gc.async = true; gc.src = "https://gc.zgo.at/count.js";
+  gc.dataset.goatcounter = `https://${GOATCOUNTER}.goatcounter.com/count`;
+  document.head.appendChild(gc);
+}
+
+// Sugerencias de productos y producto pre-llenado (?p=SKU)
+(async () => {
+  let items = [];
+  try { items = (await (await fetch("https://fjmendez.app/api/c/wfstoreni")).json()).items; }
+  catch (e) { try { items = (await (await fetch("data/catalogo.json")).json()).items; } catch (e2) {} }
+  items = (items || []).filter(p => p.disponible);
+  const sku = new URLSearchParams(location.search).get("p");
+  const elegido = items.find(p => p.sku === sku);
+  if (elegido) document.getElementById("producto").value = `${elegido.nombre} (código ${elegido.sku})`;
+  const dl = document.getElementById("lista");
+  const nombres = [...new Set(items.map(p => p.nombre))].slice(0, 1000);
+  dl.innerHTML = nombres.map(n => `<option value="${n.replace(/"/g, "&quot;")}">`).join("");
+})();
+
+document.getElementById("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const pago = document.querySelector("input[name=pago]:checked").value;
+  const msg = [
+    "Hola WF Store, quiero pedir mi *descuento especial* ⭐",
+    `Nombre: ${v("nombre")}`,
+    `Producto: ${v("producto")}`,
+    `Cantidad: ${v("cantidad")}`,
+    `Pago: ${pago}`,
+    `Entrega en: ${v("zona")}`,
+    v("nota") ? `Comentario: ${v("nota")}` : ""
+  ].filter(Boolean).join("\n");
+  if (window.goatcounter?.count) window.goatcounter.count({path: "descuento-enviado", title: v("producto"), event: true});
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank");
+});
+</script>
+</body>
+</html>

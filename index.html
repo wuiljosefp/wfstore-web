@@ -6,7 +6,7 @@
 <title>WF Store · Tecnología con entrega en Managua y departamentos</title>
 <meta name="description" content="Celulares, relojes, audio, televisores, electrodomésticos y más. Nuevos, sellados y con garantía. Financiado con tarjeta o Credex. Pedí por WhatsApp.">
 <meta property="og:title" content="WF Store · Tu asesor de tecnología">
-<meta property="og:description" content="Productos nuevos, sellados y con garantía. Precios actualizados todos los días. Pedí por WhatsApp.">
+<meta property="og:description" content="Productos nuevos, sellados y con garantía. Pedí por WhatsApp.">
 <style>
   :root { --brand:#5410F6; --brand-dark:#4A0BDB; --gold:#FFDE3A; --wa:#25D366; --bg:#f6f3ff; --text:#1d1240; --muted:#6a6385; --card:#fff; }
   * { box-sizing:border-box; }
@@ -46,6 +46,28 @@
   .redes a { text-decoration:none; background:var(--gold); color:var(--brand-dark); font-weight:700; padding:9px 14px; border-radius:22px; font-size:.9rem; }
   header .redes a { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.4); font-weight:600; padding:6px 12px; font-size:.85rem; }
   footer h3 { color:var(--gold); margin:0 0 8px; }
+  nav a.desc { background:var(--gold); color:var(--brand-dark); }
+  .card img, .card .nombre { cursor:pointer; }
+  .ver { background:none; border:1px solid var(--brand); color:var(--brand-dark); border-radius:10px; padding:8px; font-weight:600; cursor:pointer; font-size:.88rem; }
+  .modal { position:fixed; inset:0; background:rgba(20,8,60,.6); display:none; align-items:center; justify-content:center; z-index:20; padding:14px; }
+  .modal.abierto { display:flex; }
+  .caja { background:#fff; border-radius:18px; max-width:560px; width:100%; max-height:92vh; overflow:auto; position:relative; }
+  .cerrar { position:absolute; top:8px; right:10px; background:var(--brand-dark); color:#fff; border:0; width:36px; height:36px; border-radius:50%; font-size:1.2rem; cursor:pointer; z-index:2; }
+  .galeria { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; background:#fff; scrollbar-width:none; scroll-behavior:smooth; }
+  .galeria::-webkit-scrollbar { display:none; }
+  .fotos { position:relative; }
+  .flecha { position:absolute; top:50%; transform:translateY(-50%); background:rgba(84,16,246,.85); color:#fff; border:0; width:36px; height:36px; border-radius:50%; font-size:1.2rem; cursor:pointer; }
+  .flecha.izq { left:8px; } .flecha.der { right:8px; }
+  .galeria img { flex:0 0 100%; width:100%; aspect-ratio:1; object-fit:contain; scroll-snap-align:center; padding:14px; }
+  .puntos { text-align:center; padding:4px 0 0; }
+  .puntos span { display:inline-block; width:8px; height:8px; border-radius:50%; background:#d8cff5; margin:0 3px; }
+  .puntos span.on { background:var(--brand); }
+  .detalle { padding:12px 18px 20px; }
+  .detalle h3 { margin:4px 0 6px; font-size:1.1rem; }
+  .ficha { width:100%; border-collapse:collapse; margin:10px 0 14px; font-size:.9rem; }
+  .ficha td { padding:7px 8px; border-bottom:1px solid #eee; }
+  .ficha td:first-child { color:var(--muted); width:40%; }
+  .detalle .btn { margin-top:8px; }
   .flotante { position:fixed; right:16px; bottom:16px; background:var(--wa); color:#fff; text-decoration:none; font-weight:700; padding:14px 18px; border-radius:30px; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:10; }
 </style>
 </head>
@@ -58,11 +80,10 @@
   <div class="badges">
     <span>Financiado con tarjeta o Credex</span>
     <span>Entrega en Managua y departamentos</span>
-    <span>Precios actualizados todos los días</span>
   </div>
   <div class="redes" data-redes style="margin-top:14px"></div>
 </header>
-<nav id="menu"></nav>
+<nav><a class="desc" href="descuento.html">⭐ Pedí tu descuento especial</a><span id="menu"></span></nav>
 <main>
   <div class="buscar">
     <h2>¿Buscás algo que no ves aquí?</h2>
@@ -79,6 +100,7 @@
   <p>Precios en dólares, sujetos a cambio sin previo aviso. Confirmá disponibilidad y precio final por WhatsApp.</p>
   <p>WF Store · WhatsApp +505 7724 5711</p>
 </footer>
+<div class="modal" id="modal"><div class="caja"><button class="cerrar" aria-label="Cerrar">×</button><div id="modalCont"></div></div></div>
 <a class="flotante" id="waFlotante" href="#" target="_blank" rel="noopener">WhatsApp</a>
 
 <script>
@@ -99,8 +121,7 @@ const CONFIG = {
     ["WhatsApp", "https://wa.me/50577245711"],
     ["Facebook", "https://www.facebook.com/1365820146614680"],
     ["Messenger", "https://m.me/1365820146614680"],
-    ["TikTok", ""],
-    ["Catálogo completo", "https://fjmendez.app/c/wfstoreni"]
+    ["TikTok", ""]
   ],
   // Contador de visitas gratis (goatcounter.com). Código de la cuenta: https://CODIGO.goatcounter.com
   goatcounter: "wfstore"
@@ -143,19 +164,69 @@ async function cargar() {
   }
 }
 
-function tarjeta(p, conPrecio) {
-  const foto = p.foto_oficial || (p.fotos_mini || [])[0] || "";
-  const msg = conPrecio
-    ? `Hola WF Store, me interesa: ${p.nombre} (código ${p.sku}) a ${usd(p.precio)}. ¿Está disponible?`
+const PRODUCTOS = {};
+const LOGO = "data/logo.webp";
+const grande = u => u.replace(/^https:\/\/crudos\.baratto\.app\/p\/([^/]+)(\/m)?$/, "https://crudos.baratto.app/cdn-cgi/image/width=900,quality=80,format=auto,onerror=redirect/p/$1");
+const fotos = p => [...new Set([p.foto_oficial, ...(p.fotos_reales || [])].filter(Boolean).map(grande))].slice(0, 3);
+const tieneFoto = p => !!(p.foto_oficial || (p.fotos_reales || []).length || (p.fotos_mini || []).length);
+const ETIQUETAS = {COLOR: "Color", RAM: "Memoria RAM", ROM: "Almacenamiento", CONECTIVIDAD: "Conectividad", MODELO: "Modelo", PANTALLA: "Pantalla"};
+const NOMBRES_CAT = {};
+
+function mensaje(p, conPrecio, tipo) {
+  if (tipo === "info") return `Hola WF Store, quiero más información de: ${p.nombre} (código ${p.sku}).`;
+  return conPrecio
+    ? `Hola WF Store, quiero comprar: ${p.nombre} (código ${p.sku}) a ${usd(p.precio)}. ¿Está disponible?`
     : `Hola WF Store, quiero el precio de: ${p.nombre} (código ${p.sku}).`;
+}
+
+function abrir(sku, conPrecio) {
+  const p = PRODUCTOS[sku]; if (!p) return;
+  const fs = fotos(p); const lista = fs.length ? fs : [p.fotos_mini?.[0] || LOGO];
+  const filas = [["Marca", p.marca], ["Categoría", NOMBRES_CAT[p.categoria] || p.categoria],
+    ...Object.entries(p.atributos || {}).map(([k, v]) => [ETIQUETAS[k] || k, v]),
+    ["Garantía", p.garantia_meses ? p.garantia_meses + " meses" : ""], ["Código", p.sku]].filter(f => f[1]);
+  $("#modalCont").innerHTML = `
+    <div class="fotos"><div class="galeria" id="galeria">${lista.map(u => `<img src="${esc(u)}" alt="${esc(p.nombre)}" onerror="this.src='${LOGO}'">`).join("")}</div>
+    ${lista.length > 1 ? `<button class="flecha izq" data-mover="-1" aria-label="Foto anterior">‹</button><button class="flecha der" data-mover="1" aria-label="Foto siguiente">›</button>` : ""}</div>
+    ${lista.length > 1 ? `<div class="puntos">${lista.map((_, i) => `<span class="${i ? "" : "on"}"></span>`).join("")}</div>` : ""}
+    <div class="detalle">
+      <div class="marca">${esc(p.marca)}</div>
+      <h3>${esc(p.nombre)}</h3>
+      ${conPrecio ? `<div class="precio">${usd(p.precio)}</div>` : `<div class="pedido">Pedí tu precio</div>`}
+      <table class="ficha"><tbody>${filas.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
+      <a class="btn" data-evento="${conPrecio ? "comprar" : "pedi-tu-precio"}/${esc(p.sku)}" data-titulo="${esc(p.nombre)}" target="_blank" rel="noopener" href="${waLink(mensaje(p, conPrecio))}">${conPrecio ? "Comprar por WhatsApp" : "Pedir precio por WhatsApp"}</a>
+      <a class="btn alt" data-evento="info/${esc(p.sku)}" data-titulo="${esc(p.nombre)}" target="_blank" rel="noopener" href="${waLink(mensaje(p, conPrecio, "info"))}">Pedir más información</a>
+      <a class="btn alt" style="background:#fff;border:2px solid var(--gold)" href="descuento.html?p=${encodeURIComponent(p.sku)}">⭐ Pedí tu descuento especial</a>
+    </div>`;
+  const g = $("#galeria");
+  g.addEventListener("scroll", () => {
+    const i = Math.round(g.scrollLeft / g.clientWidth);
+    document.querySelectorAll(".puntos span").forEach((s, j) => s.classList.toggle("on", i === j));
+  });
+  document.querySelectorAll("[data-mover]").forEach(b => b.onclick = () => g.scrollBy({left: g.clientWidth * Number(b.dataset.mover)}));
+  $("#modal").classList.add("abierto");
+  if (window.goatcounter?.count) window.goatcounter.count({path: "ver/" + p.sku, title: p.nombre, event: true});
+}
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal" || e.target.classList.contains("cerrar")) $("#modal").classList.remove("abierto"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#modal").classList.remove("abierto"); });
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-abrir]");
+  if (el) abrir(el.dataset.abrir, el.dataset.precio === "1");
+});
+
+function tarjeta(p, conPrecio) {
+  PRODUCTOS[p.sku] = p;
+  const foto = p.foto_oficial || (p.fotos_mini || [])[0] || LOGO;
+  const ab = `data-abrir="${esc(p.sku)}" data-precio="${conPrecio ? 1 : 0}"`;
   return `<div class="card">
-    <img loading="lazy" src="${esc(foto)}" alt="${esc(p.nombre)}">
+    <img loading="lazy" ${ab} src="${esc(foto)}" alt="${esc(p.nombre)}" onerror="this.src='${LOGO}'">
     <div class="info">
       <div class="marca">${esc(p.marca)}</div>
-      <div class="nombre">${esc(p.nombre)}</div>
+      <div class="nombre" ${ab}>${esc(p.nombre)}</div>
       ${conPrecio ? `<div class="precio">${usd(p.precio)}</div>` : `<div class="pedido">Pedí tu precio</div>`}
       ${p.garantia_meses ? `<div class="garantia">Garantía ${p.garantia_meses} meses</div>` : ""}
-      <a class="btn ${conPrecio ? "" : "alt"}" data-evento="${conPrecio ? "pedido" : "pedi-tu-precio"}/${esc(p.sku)}" data-titulo="${esc(p.nombre)}" target="_blank" rel="noopener" href="${waLink(msg)}">Pedir por WhatsApp</a>
+      <button class="ver" ${ab}>Ver fotos y detalles</button>
+      <a class="btn ${conPrecio ? "" : "alt"}" data-evento="${conPrecio ? "pedido" : "pedi-tu-precio"}/${esc(p.sku)}" data-titulo="${esc(p.nombre)}" target="_blank" rel="noopener" href="${waLink(mensaje(p, conPrecio))}">Pedir por WhatsApp</a>
     </div></div>`;
 }
 
@@ -163,7 +234,7 @@ function elegir(items, cat) {
   const fijos = (CONFIG.fijos[cat] || []).map(s => items.find(p => p.sku === s)).filter(Boolean);
   if (fijos.length) return fijos.slice(0, CONFIG.porCategoria);
   const vistos = new Set(), out = [];
-  for (const p of [...items].sort((a, b) => a.precio - b.precio)) {
+  for (const p of [...items].sort((a, b) => (tieneFoto(b) - tieneFoto(a)) || (a.precio - b.precio))) {
     const m = modelo(p.nombre);
     if (vistos.has(m)) continue;
     vistos.add(m); out.push(p);
@@ -179,6 +250,7 @@ function elegir(items, cat) {
   }
   const d = res.data;
   const nombres = Object.fromEntries((d.categorias_nombres || []).map(c => [c.codigo, c.nombre]));
+  Object.assign(NOMBRES_CAT, nombres);
   const items = (d.items || []).filter(p => p.disponible && p.precio > 0);
   const porCat = {};
   items.forEach(p => (porCat[p.categoria] ||= []).push(p));
