@@ -101,8 +101,25 @@ const CONFIG = {
     ["Messenger", "https://m.me/1365820146614680"],
     ["TikTok", ""],
     ["Catálogo completo", "https://fjmendez.app/c/wfstoreni"]
-  ]
+  ],
+  // Contador de visitas gratis (goatcounter.com). Código de la cuenta: https://CODIGO.goatcounter.com
+  goatcounter: "wfstore"
 };
+if (CONFIG.goatcounter) {
+  const gc = document.createElement("script");
+  gc.async = true; gc.src = "https://gc.zgo.at/count.js";
+  gc.dataset.goatcounter = `https://${CONFIG.goatcounter}.goatcounter.com/count`;
+  document.head.appendChild(gc);
+}
+// Registra clics de WhatsApp y redes como eventos en el contador
+document.addEventListener("click", e => {
+  const a = e.target.closest("a"); if (!a || !window.goatcounter || !window.goatcounter.count) return;
+  let path = a.dataset.evento, title = a.dataset.titulo || a.textContent.trim();
+  if (!path && a.closest("[data-redes]")) path = "red/" + a.textContent.trim().toLowerCase();
+  if (!path && a.classList.contains("flotante")) path = "whatsapp-flotante";
+  if (!path && a.closest(".ver-mas")) path = "ver-mas/" + (a.closest("section")?.id || "");
+  if (path) window.goatcounter.count({path, title, event: true});
+});
 document.querySelectorAll("[data-redes]").forEach(el => {
   el.innerHTML = CONFIG.redes.filter(r => r[1]).map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("");
 });
@@ -138,7 +155,7 @@ function tarjeta(p, conPrecio) {
       <div class="nombre">${esc(p.nombre)}</div>
       ${conPrecio ? `<div class="precio">${usd(p.precio)}</div>` : `<div class="pedido">Pedí tu precio</div>`}
       ${p.garantia_meses ? `<div class="garantia">Garantía ${p.garantia_meses} meses</div>` : ""}
-      <a class="btn ${conPrecio ? "" : "alt"}" target="_blank" rel="noopener" href="${waLink(msg)}">Pedir por WhatsApp</a>
+      <a class="btn ${conPrecio ? "" : "alt"}" data-evento="${conPrecio ? "pedido" : "pedi-tu-precio"}/${esc(p.sku)}" data-titulo="${esc(p.nombre)}" target="_blank" rel="noopener" href="${waLink(msg)}">Pedir por WhatsApp</a>
     </div></div>`;
 }
 
