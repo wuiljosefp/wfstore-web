@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WF Store · Tecnología con entrega en Managua y departamentos</title>
+<meta name="description" content="Celulares, relojes, audio, televisores, electrodomésticos y más. Nuevos, sellados y con garantía. Financiado con tarjeta o Credex. Pedí por WhatsApp.">
+<meta property="og:title" content="WF Store · Tu asesor de tecnología">
+<meta property="og:description" content="Productos nuevos, sellados y con garantía. Precios actualizados todos los días. Pedí por WhatsApp.">
+<style>
+  :root { --brand:#6467AA; --brand-dark:#4b4e8a; --wa:#25D366; --bg:#f5f6fb; --text:#1d1f33; --muted:#6b6e85; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  a { color:inherit; }
+  header { background:var(--brand); color:#fff; padding:28px 16px 22px; text-align:center; }
+  header img { width:72px; height:72px; border-radius:50%; background:#fff; object-fit:cover; }
+  header h1 { margin:10px 0 4px; font-size:1.7rem; }
+  header p { margin:4px 0; opacity:.92; }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
+  .badges span { background:rgba(255,255,255,.18); padding:5px 11px; border-radius:20px; font-size:.85rem; }
+  nav { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #e4e5ef; overflow-x:auto; white-space:nowrap; padding:8px 10px; }
+  nav a { display:inline-block; text-decoration:none; padding:6px 12px; margin-right:4px; border-radius:16px; background:var(--bg); font-size:.9rem; }
+  main { max-width:1100px; margin:0 auto; padding:12px 14px 90px; }
+  .buscar { background:#fff; border-radius:14px; padding:16px; margin:14px 0 6px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .buscar h2 { margin:0 0 4px; font-size:1.15rem; }
+  .buscar p { margin:0 0 10px; color:var(--muted); font-size:.92rem; }
+  .buscar input { width:100%; padding:12px 14px; font-size:1rem; border:1px solid #d6d8e6; border-radius:10px; }
+  section h2 { font-size:1.25rem; margin:26px 0 10px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
+  .card { background:var(--card); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 1px 3px rgba(0,0,0,.07); }
+  .card img { width:100%; aspect-ratio:1; object-fit:contain; background:#fff; padding:10px; }
+  .card .info { padding:10px 12px 12px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .marca { font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .nombre { font-size:.92rem; line-height:1.3; flex:1; }
+  .precio { font-size:1.35rem; font-weight:700; color:var(--brand-dark); }
+  .garantia { font-size:.78rem; color:var(--muted); }
+  .btn { display:block; text-align:center; text-decoration:none; background:var(--wa); color:#fff; font-weight:600; padding:10px; border-radius:10px; font-size:.92rem; }
+  .btn.alt { background:var(--brand); }
+  .pedido { font-size:1rem; font-weight:600; color:var(--brand); }
+  .ver-mas { margin-top:10px; text-align:right; font-size:.9rem; }
+  .ver-mas a { color:var(--brand-dark); }
+  #resultados .vacio, .estado { color:var(--muted); padding:10px 2px; }
+  footer { text-align:center; color:var(--muted); font-size:.82rem; padding:20px 16px 100px; }
+  .flotante { position:fixed; right:16px; bottom:16px; background:var(--wa); color:#fff; text-decoration:none; font-weight:700; padding:14px 18px; border-radius:30px; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:10; }
+</style>
+</head>
+<body>
+<header>
+  <img id="logo" src="https://fjmendez.app/negocio/75/c2b9c9d3c3bb7ce9.webp" alt="WF Store">
+  <h1>WF Store</h1>
+  <p>Tu asesor de tecnología en Nicaragua</p>
+  <p>Pedido directo al distribuidor: nuevo, sellado y con garantía</p>
+  <div class="badges">
+    <span>Financiado con tarjeta o Credex</span>
+    <span>Entrega en Managua y departamentos</span>
+    <span>Precios actualizados todos los días</span>
+  </div>
+</header>
+<nav id="menu"></nav>
+<main>
+  <div class="buscar">
+    <h2>¿Buscás algo que no ves aquí?</h2>
+    <p>Tenemos cientos de productos más bajo pedido. Buscalo y pedí tu precio por WhatsApp.</p>
+    <input id="q" type="search" placeholder="Ej: Galaxy A, JBL, refrigeradora, Versace…" autocomplete="off">
+    <div id="resultados" class="grid" style="margin-top:12px"></div>
+  </div>
+  <div id="destacados"><p class="estado">Cargando productos…</p></div>
+</main>
+<footer>
+  <p id="actualizado"></p>
+  <p>Precios en dólares, sujetos a cambio sin previo aviso. Confirmá disponibilidad y precio final por WhatsApp.</p>
+  <p>WF Store · WhatsApp +505 7724 5711</p>
+</footer>
+<a class="flotante" id="waFlotante" href="#" target="_blank" rel="noopener">WhatsApp</a>
+
+<script>
+// ===== Configuración =====
+const CONFIG = {
+  api: "https://fjmendez.app/api/c/wfstoreni",   // catálogo en vivo de Go Partners
+  respaldo: "data/catalogo.json",                  // copia diaria por si la API no responde
+  whatsapp: "50577245711",
+  porCategoria: 3,
+  // Orden de categorías en la página (las que no estén aquí van al final)
+  orden: ["SMARTPHONE","SMARTWATCH","AUDIO","TELEVISOR","ELECTRODOMESTICO","TABLET","COMPUTACION","GAMING","PERFUMES","BIKE","CAMARAS","MONITOR","ACCESORIOS"],
+  // Productos fijos por categoría (por SKU). Si una categoría no tiene, se muestran los 3 más baratos.
+  // Ejemplo: SMARTPHONE: ["4894947120909", "8806097667360", "..."]
+  fijos: {},
+  ocultarCategorias: []
+};
+
+const $ = s => document.querySelector(s);
+const waLink = txt => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`;
+const usd = n => "US$ " + Number(n).toLocaleString("en-US", {maximumFractionDigits: 0});
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const modelo = n => n.replace(/\s*\([^)]*\)\s*$/, "").trim().toUpperCase(); // quita el color para no repetir variantes
+
+$("#waFlotante").href = waLink("Hola WF Store, quiero información de un producto.");
+
+async function cargar() {
+  try {
+    const r = await fetch(CONFIG.api, {cache: "no-store"});
+    if (!r.ok) throw new Error(r.status);
+    return {data: await r.json(), vivo: true};
+  } catch (e) {
+    const r = await fetch(CONFIG.respaldo, {cache: "no-store"});
+    return {data: await r.json(), vivo: false};
+  }
+}
+
+function tarjeta(p, conPrecio) {
+  const foto = p.foto_oficial || (p.fotos_mini || [])[0] || "";
+  const msg = conPrecio
+    ? `Hola WF Store, me interesa: ${p.nombre} (código ${p.sku}) a ${usd(p.precio)}. ¿Está disponible?`
+    : `Hola WF Store, quiero el precio de: ${p.nombre} (código ${p.sku}).`;
+  return `<div class="card">
+    <img loading="lazy" src="${esc(foto)}" alt="${esc(p.nombre)}">
+    <div class="info">
+      <div class="marca">${esc(p.marca)}</div>
+      <div class="nombre">${esc(p.nombre)}</div>
+      ${conPrecio ? `<div class="precio">${usd(p.precio)}</div>` : `<div class="pedido">Pedí tu precio</div>`}
+      ${p.garantia_meses ? `<div class="garantia">Garantía ${p.garantia_meses} meses</div>` : ""}
+      <a class="btn ${conPrecio ? "" : "alt"}" target="_blank" rel="noopener" href="${waLink(msg)}">Pedir por WhatsApp</a>
+    </div></div>`;
+}
+
+function elegir(items, cat) {
+  const fijos = (CONFIG.fijos[cat] || []).map(s => items.find(p => p.sku === s)).filter(Boolean);
+  if (fijos.length) return fijos.slice(0, CONFIG.porCategoria);
+  const vistos = new Set(), out = [];
+  for (const p of [...items].sort((a, b) => a.precio - b.precio)) {
+    const m = modelo(p.nombre);
+    if (vistos.has(m)) continue;
+    vistos.add(m); out.push(p);
+    if (out.length === CONFIG.porCategoria) break;
+  }
+  return out;
+}
+
+(async () => {
+  let res;
+  try { res = await cargar(); } catch (e) {
+    $("#destacados").innerHTML = `<p class="estado">No se pudo cargar el catálogo. Escribinos por WhatsApp.</p>`; return;
+  }
+  const d = res.data;
+  const nombres = Object.fromEntries((d.categorias_nombres || []).map(c => [c.codigo, c.nombre]));
+  const items = (d.items || []).filter(p => p.disponible && p.precio > 0);
+  const porCat = {};
+  items.forEach(p => (porCat[p.categoria] ||= []).push(p));
+  const cats = Object.keys(porCat)
+    .filter(c => !CONFIG.ocultarCategorias.includes(c))
+    .sort((a, b) => (CONFIG.orden.indexOf(a) + 1 || 99) - (CONFIG.orden.indexOf(b) + 1 || 99));
+
+  $("#menu").innerHTML = cats.map(c => `<a href="#cat-${c}">${esc(nombres[c] || c)}</a>`).join("");
+  $("#destacados").innerHTML = cats.map(c => {
+    const nombre = nombres[c] || c;
+    return `<section id="cat-${c}">
+      <h2>${esc(nombre)}</h2>
+      <div class="grid">${elegir(porCat[c], c).map(p => tarjeta(p, true)).join("")}</div>
+      <div class="ver-mas"><a target="_blank" rel="noopener" href="${waLink(`Hola WF Store, quiero ver más opciones de ${nombre}.`)}">Ver más ${esc(nombre.toLowerCase())} (${porCat[c].length} disponibles) por WhatsApp</a></div>
+    </section>`;
+  }).join("");
+
+  const hoy = new Date().toLocaleDateString("es-NI", {day: "numeric", month: "long", year: "numeric"});
+  $("#actualizado").textContent = res.vivo ? `Precios al ${hoy}.` : `Precios de la última actualización${d.actualizado ? " (" + d.actualizado + ")" : ""}.`;
+
+  // Búsqueda bajo pedido: muestra hasta 12 resultados sin precio
+  let t;
+  $("#q").addEventListener("input", e => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      const q = e.target.value.trim().toLowerCase();
+      if (q.length < 2) { $("#resultados").innerHTML = ""; return; }
+      const palabras = q.split(/\s+/);
+      const hits = items.filter(p => palabras.every(w => (p.nombre + " " + p.marca).toLowerCase().includes(w))).slice(0, 12);
+      $("#resultados").innerHTML = hits.length
+        ? hits.map(p => tarjeta(p, false)).join("")
+        : `<p class="vacio">No lo encontramos en la lista, pero igual podemos conseguirlo. <a target="_blank" rel="noopener" href="${waLink("Hola WF Store, busco: " + e.target.value)}">Preguntanos por WhatsApp</a>.</p>`;
+    }, 200);
+  });
+})();
+</script>
+</body>
+</html>
