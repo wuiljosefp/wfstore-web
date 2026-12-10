@@ -87,6 +87,12 @@ document.addEventListener('click', function (e) {
   var datos = sku ? {content_ids: [sku], content_name: a.dataset.titulo || '', content_type: 'product'} : {};
   fbq('track', 'Contact', datos);
   if (sku) fbq('track', 'Lead', datos);
+  // Intención de compra: habilita optimizar campañas de Ventas
+  if (sku) {
+    var p = (typeof PRODUCTOS !== 'undefined') && PRODUCTOS[sku];
+    var conPrecio = /^(pedido|comprar)\//.test(ev) && p && p.precio;
+    fbq('track', 'InitiateCheckout', Object.assign({num_items: 1}, datos, conPrecio ? {value: Number(p.precio), currency: 'USD'} : {}));
+  }
 });
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1193091049946000&ev=PageView&noscript=1"/></noscript>

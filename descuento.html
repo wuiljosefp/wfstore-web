@@ -51,6 +51,12 @@ document.addEventListener('click', function (e) {
   var datos = sku ? {content_ids: [sku], content_name: a.dataset.titulo || '', content_type: 'product'} : {};
   fbq('track', 'Contact', datos);
   if (sku) fbq('track', 'Lead', datos);
+  // Intención de compra: habilita optimizar campañas de Ventas
+  if (sku) {
+    var p = (typeof PRODUCTOS !== 'undefined') && PRODUCTOS[sku];
+    var conPrecio = /^(pedido|comprar)\//.test(ev) && p && p.precio;
+    fbq('track', 'InitiateCheckout', Object.assign({num_items: 1}, datos, conPrecio ? {value: Number(p.precio), currency: 'USD'} : {}));
+  }
 });
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1193091049946000&ev=PageView&noscript=1"/></noscript>
@@ -142,7 +148,7 @@ document.getElementById("f").addEventListener("submit", e => {
     v("nota") ? `Comentario: ${v("nota")}` : ""
   ].filter(Boolean).join("\n");
   if (window.goatcounter?.count) window.goatcounter.count({path: "descuento-enviado", title: v("producto"), event: true});
-  if (window.fbq) { fbq("track", "Contact", {content_name: v("producto")}); fbq("track", "Lead", {content_name: v("producto")}); }
+  if (window.fbq) { fbq("track", "Contact", {content_name: v("producto")}); fbq("track", "Lead", {content_name: v("producto")}); fbq("track", "InitiateCheckout", {content_name: v("producto"), num_items: 1}); }
   window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank");
 });
 </script>
