@@ -71,6 +71,26 @@
   .flotante { position:fixed; right:16px; bottom:16px; background:var(--wa); color:#fff; text-decoration:none; font-weight:700; padding:14px 18px; border-radius:30px; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:10; }
 </style>
 <script data-goatcounter="https://wfstore.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- Meta Pixel (WF Store Tienda Web) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1193091049946000');
+fbq('track', 'PageView');
+// Cada clic que abre WhatsApp cuenta como Contact; los de producto y el formulario de descuento, además como Lead
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href*="wa.me/"]'); if (!a) return;
+  var ev = a.dataset.evento || '', sku = ev.split('/')[1];
+  var datos = sku ? {content_ids: [sku], content_name: a.dataset.titulo || '', content_type: 'product'} : {};
+  fbq('track', 'Contact', datos);
+  if (sku) fbq('track', 'Lead', datos);
+});
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1193091049946000&ev=PageView&noscript=1"/></noscript>
+<!-- Fin Meta Pixel -->
 </head>
 <body>
 <header>
@@ -199,6 +219,7 @@ function abrir(sku, conPrecio) {
   document.querySelectorAll("[data-mover]").forEach(b => b.onclick = () => g.scrollBy({left: g.clientWidth * Number(b.dataset.mover)}));
   $("#modal").classList.add("abierto");
   if (window.goatcounter?.count) window.goatcounter.count({path: "ver/" + p.sku, title: p.nombre, event: true});
+  if (window.fbq) fbq("track", "ViewContent", Object.assign({content_ids: [p.sku], content_name: p.nombre, content_type: "product"}, conPrecio && p.precio ? {value: Number(p.precio), currency: "USD"} : {}));
 }
 $("#modal").addEventListener("click", e => { if (e.target.id === "modal" || e.target.classList.contains("cerrar")) $("#modal").classList.remove("abierto"); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") $("#modal").classList.remove("abierto"); });
