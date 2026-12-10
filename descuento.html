@@ -35,6 +35,26 @@
   .redes a { text-decoration:none; background:var(--gold); color:var(--brand-dark); font-weight:700; padding:9px 14px; border-radius:22px; font-size:.9rem; }
 </style>
 <script data-goatcounter="https://wfstore.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- Meta Pixel (WF Store Tienda Web) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1193091049946000');
+fbq('track', 'PageView');
+// Cada clic que abre WhatsApp cuenta como Contact; los de producto y el formulario de descuento, además como Lead
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href*="wa.me/"]'); if (!a) return;
+  var ev = a.dataset.evento || '', sku = ev.split('/')[1];
+  var datos = sku ? {content_ids: [sku], content_name: a.dataset.titulo || '', content_type: 'product'} : {};
+  fbq('track', 'Contact', datos);
+  if (sku) fbq('track', 'Lead', datos);
+});
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1193091049946000&ev=PageView&noscript=1"/></noscript>
+<!-- Fin Meta Pixel -->
 </head>
 <body>
 <header>
@@ -122,6 +142,7 @@ document.getElementById("f").addEventListener("submit", e => {
     v("nota") ? `Comentario: ${v("nota")}` : ""
   ].filter(Boolean).join("\n");
   if (window.goatcounter?.count) window.goatcounter.count({path: "descuento-enviado", title: v("producto"), event: true});
+  if (window.fbq) { fbq("track", "Contact", {content_name: v("producto")}); fbq("track", "Lead", {content_name: v("producto")}); }
   window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank");
 });
 </script>
