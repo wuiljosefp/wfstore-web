@@ -45,7 +45,7 @@ document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '1193091049946000');
 // API de conversiones: cada evento sale por el píxel y por el servidor (Worker) con el mismo event_id para deduplicar.
 // Dejar WF_CAPI vacío desactiva el envío al servidor.
-var WF_CAPI = '';
+var WF_CAPI = 'https://wfstore-capi.wuilson.workers.dev';
 function wfCookie(n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : undefined; }
 function wfTrack(nombre, datos) {
   datos = datos || {};
