@@ -220,6 +220,7 @@ function abrir(sku, conPrecio) {
   });
   document.querySelectorAll("[data-mover]").forEach(b => b.onclick = () => g.scrollBy({left: g.clientWidth * Number(b.dataset.mover)}));
   $("#modal").classList.add("abierto");
+  try { localStorage.setItem("wf_ultimo_producto", p.sku); } catch (e) {}
   if (window.goatcounter?.count) window.goatcounter.count({path: "ver/" + p.sku, title: p.nombre, event: true});
   if (window.fbq) fbq("track", "ViewContent", Object.assign({content_ids: [p.sku], content_name: p.nombre, content_type: "product"}, conPrecio && p.precio ? {value: Number(p.precio), currency: "USD"} : {}));
 }
@@ -357,6 +358,30 @@ function elegir(items, cat) {
     if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: "popup-cuotas-visto", title: "Pop-up cuotas", event: true});
   }
   setTimeout(mostrar, 5000);
+})();
+</script>
+<script>
+// Visitas recurrentes: cuenta cada visita nueva (una por sesión) en este navegador
+(function () {
+  var n = 1, ultima = null;
+  try {
+    if (sessionStorage.getItem("wf_sesion")) return;
+    sessionStorage.setItem("wf_sesion", "1");
+    n = Number(localStorage.getItem("wf_visitas") || 0) + 1;
+    ultima = Number(localStorage.getItem("wf_ultima_visita") || 0) || null;
+    localStorage.setItem("wf_visitas", String(n));
+    localStorage.setItem("wf_ultima_visita", String(Date.now()));
+  } catch (e) { return; }
+  window.WF_VISITA = n;
+  if (n < 2) return;
+  var dias = ultima ? Math.floor((Date.now() - ultima) / 86400000) : null;
+  var datos = {numero_visita: n, dias_desde_ultima: dias};
+  if (window.fbq) fbq("trackCustom", "VisitaRecurrente", datos);
+  (function enviar(intentos) {
+    if (window.goatcounter && window.goatcounter.count) {
+      window.goatcounter.count({path: "visita-recurrente/" + (n >= 5 ? "5+" : n), title: "Visita número " + n, event: true});
+    } else if (intentos < 20) setTimeout(function () { enviar(intentos + 1); }, 500);
+  })(0);
 })();
 </script>
 </body>
