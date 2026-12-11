@@ -373,15 +373,17 @@ function elegir(items, cat) {
     });
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrar(); });
-  try { if (sessionStorage.getItem("wf_pop_cuotas")) return; } catch (e) {}
   function mostrar() {
+    // Un pop-up por visita
+    var visita = window.WF_VISITA || 1;
+    try { if (!window.WF_PROBAR && localStorage.getItem("wf_pop_visita") === String(visita)) return; } catch (e) {}
     // Si el cliente está viendo un producto, esperamos a que lo cierre
     var m = document.getElementById("modal");
     if (m && m.classList.contains("abierto")) return setTimeout(mostrar, 3000);
     // Quien vuelve (2.ª visita o más) ve la asesoría; quien llega por primera vez, las cuotas
-    var regresa = (window.WF_VISITA || 1) >= 2;
+    var regresa = visita >= 2;
     (regresa ? pops[1] : pops[0]).classList.add("abierto");
-    try { sessionStorage.setItem("wf_pop_cuotas", "1"); } catch (e) {}
+    try { localStorage.setItem("wf_pop_visita", String(visita)); } catch (e) {}
     var nombre = regresa ? "popup-asesoria-visto" : "popup-cuotas-visto";
     if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: nombre, title: nombre, event: true});
   }
@@ -389,19 +391,22 @@ function elegir(items, cat) {
 })();
 </script>
 <script>
-// Visitas recurrentes: cuenta cada visita nueva (una por sesión) en este navegador
+// Visitas recurrentes: es una visita nueva si pasaron más de 30 minutos sin entrar a la tienda
+// (en el celular las pestañas no se cierran, por eso no usamos la "sesión" del navegador).
+// Para probar el pop-up de regreso: abrir la tienda con ?probar=regreso
 (function () {
-  var n = 1, ultima = null;
+  var MEDIA_HORA = 30 * 60 * 1000, ahora = Date.now(), n = 1, ultima = null, nueva = false;
+  window.WF_PROBAR = /[?&]probar=regreso/.test(location.search);
   try {
-    if (sessionStorage.getItem("wf_sesion")) return;
-    sessionStorage.setItem("wf_sesion", "1");
-    n = Number(localStorage.getItem("wf_visitas") || 0) + 1;
-    ultima = Number(localStorage.getItem("wf_ultima_visita") || 0) || null;
-    localStorage.setItem("wf_visitas", String(n));
-    localStorage.setItem("wf_ultima_visita", String(Date.now()));
+    n = Number(localStorage.getItem("wf_visitas") || 0);
+    ultima = Number(localStorage.getItem("wf_ultima_actividad") || localStorage.getItem("wf_ultima_visita") || 0) || null;
+    if (!n || !ultima || ahora - ultima > MEDIA_HORA) { n = n + 1; nueva = true; localStorage.setItem("wf_visitas", String(n)); }
+    localStorage.setItem("wf_ultima_actividad", String(ahora));
+    var tocar = function () { try { localStorage.setItem("wf_ultima_actividad", String(Date.now())); } catch (e) {} };
+    document.addEventListener("click", tocar); document.addEventListener("visibilitychange", tocar);
   } catch (e) { return; }
-  window.WF_VISITA = n;
-  if (n < 2) return;
+  window.WF_VISITA = window.WF_PROBAR ? Math.max(n, 2) : n;
+  if (!nueva || n < 2) return;
   var dias = ultima ? Math.floor((Date.now() - ultima) / 86400000) : null;
   var datos = {numero_visita: n, dias_desde_ultima: dias};
   if (window.fbq) fbq("trackCustom", "VisitaRecurrente", datos);
