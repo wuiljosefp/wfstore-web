@@ -68,6 +68,23 @@
   .ficha td { padding:7px 8px; border-bottom:1px solid #eee; }
   .ficha td:first-child { color:var(--muted); width:40%; }
   .detalle .btn { margin-top:8px; }
+  /* Celular: 2 productos por fila */
+  @media (max-width:600px) {
+    main { padding:10px 10px 40px; }
+    .grid { grid-template-columns:repeat(2,1fr); gap:10px; }
+    .card { border-radius:12px; }
+    .card img { padding:6px; }
+    .card .info { padding:8px 9px 10px; gap:4px; }
+    .marca { font-size:.62rem; }
+    .nombre { font-size:.78rem; line-height:1.25; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; min-height:2.9em; }
+    .precio { font-size:1.1rem; }
+    .garantia { font-size:.68rem; }
+    .ver { font-size:.72rem; padding:6px 4px; }
+    .btn { font-size:.78rem; padding:8px 4px; border-radius:9px; }
+    .detalle .btn { font-size:.95rem; padding:11px; }
+    section h2 { font-size:1.1rem; margin:20px 0 8px; }
+    .ver-mas { font-size:.8rem; }
+  }
 </style>
 <script data-goatcounter="https://wfstore.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <!-- Meta Pixel (WF Store Tienda Web) -->
@@ -134,7 +151,7 @@ const CONFIG = {
   api: "https://fjmendez.app/api/c/wfstoreni",   // catálogo en vivo de Go Partners
   respaldo: "data/catalogo.json",                  // copia diaria por si la API no responde
   whatsapp: "50577245711",
-  porCategoria: 3,
+  porCategoria: 4,
   // Orden de categorías en la página (las que no estén aquí van al final)
   orden: ["SMARTPHONE","SMARTWATCH","AUDIO","TELEVISOR","ELECTRODOMESTICO","TABLET","COMPUTACION","GAMING","PERFUMES","BIKE","CAMARAS","MONITOR","ACCESORIOS"],
   // Productos fijos por categoría (por SKU). Si una categoría no tiene, se muestran los 3 más baratos.
