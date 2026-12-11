@@ -68,7 +68,6 @@
   .ficha td { padding:7px 8px; border-bottom:1px solid #eee; }
   .ficha td:first-child { color:var(--muted); width:40%; }
   .detalle .btn { margin-top:8px; }
-  .flotante { position:fixed; right:16px; bottom:16px; background:var(--wa); color:#fff; text-decoration:none; font-weight:700; padding:14px 18px; border-radius:30px; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:10; }
 </style>
 <script data-goatcounter="https://wfstore.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <!-- Meta Pixel (WF Store Tienda Web) -->
@@ -128,7 +127,6 @@ document.addEventListener('click', function (e) {
   <p>WF Store · WhatsApp +505 7724 5711</p>
 </footer>
 <div class="modal" id="modal"><div class="caja"><button class="cerrar" aria-label="Cerrar">×</button><div id="modalCont"></div></div></div>
-<a class="flotante" id="waFlotante" href="#" target="_blank" rel="noopener">WhatsApp</a>
 
 <script>
 // ===== Configuración =====
@@ -156,7 +154,6 @@ document.addEventListener("click", e => {
   const a = e.target.closest("a"); if (!a || !window.goatcounter || !window.goatcounter.count) return;
   let path = a.dataset.evento, title = a.dataset.titulo || a.textContent.trim();
   if (!path && a.closest("[data-redes]")) path = "red/" + a.textContent.trim().toLowerCase();
-  if (!path && a.classList.contains("flotante")) path = "whatsapp-flotante";
   if (!path && a.closest(".ver-mas")) path = "ver-mas/" + (a.closest("section")?.id || "");
   if (path) window.goatcounter.count({path, title, event: true});
 });
@@ -170,7 +167,6 @@ const usd = n => "US$ " + Number(n).toLocaleString("en-US", {maximumFractionDigi
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const modelo = n => n.replace(/\s*\([^)]*\)\s*$/, "").trim().toUpperCase(); // quita el color para no repetir variantes
 
-$("#waFlotante").href = waLink("Hola WF Store, quiero información de un producto.");
 
 async function cargar() {
   try {
