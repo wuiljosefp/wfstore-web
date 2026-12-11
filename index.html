@@ -321,6 +321,8 @@ function elegir(items, cat) {
   .pop-chips { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
   .pop-chips span { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); padding:6px 12px; border-radius:18px; font-size:.85rem; font-weight:600; }
   .pop-btn { display:block; background:#25D366; color:#fff; text-decoration:none; font-weight:800; font-size:1.05rem; padding:15px; border-radius:14px; box-shadow:0 6px 0 #179c4a; animation:popLatido 1.6s ease-in-out infinite; }
+  .pop-opciones { display:grid; gap:10px; }
+  .pop-opciones .pop-btn { animation:none; font-size:1rem; padding:13px; }
   .pop-sec { background:none; border:0; color:#fff; opacity:.85; margin-top:12px; font-size:.9rem; text-decoration:underline; cursor:pointer; }
   @keyframes popFondo { from { opacity:0 } }
   @keyframes popEntra { from { transform:scale(.6) translateY(40px); opacity:0 } }
@@ -340,22 +342,48 @@ function elegir(items, cat) {
     </div>
   </div>
 </div>
+<div class="pop" id="popAsesoria" role="dialog" aria-modal="true" aria-label="Asesoría rápida">
+  <div class="pop-caja">
+    <button class="pop-cerrar" aria-label="Cerrar">×</button>
+    <div class="pop-cinta">👋 ¡QUÉ BUENO VERTE DE NUEVO!</div>
+    <div class="pop-cuerpo">
+      <img src="data/logo.webp" alt="WF Store">
+      <h2>¿No encontrás lo que buscás? <span>Te ayudo a elegir</span></h2>
+      <p>Decime qué necesitás y te recomiendo las mejores opciones por WhatsApp.</p>
+      <div class="pop-opciones">
+        <a class="pop-btn" data-evento="asesoria-celular" data-titulo="Asesoría celular" data-msg="Hola WF Store, quiero que me ayuden a elegir un celular." target="_blank" rel="noopener" href="#">📱 Un celular</a>
+        <a class="pop-btn" data-evento="asesoria-tv" data-titulo="Asesoría televisor" data-msg="Hola WF Store, quiero que me ayuden a elegir un televisor." target="_blank" rel="noopener" href="#">📺 Un televisor</a>
+        <a class="pop-btn" data-evento="asesoria-regalo" data-titulo="Asesoría regalo" data-msg="Hola WF Store, busco un regalo de Navidad, ¿qué me recomiendan?" target="_blank" rel="noopener" href="#">🎁 Un regalo de Navidad</a>
+      </div>
+      <button class="pop-sec">Solo estoy viendo</button>
+    </div>
+  </div>
+</div>
 <script>
 (function () {
-  var pop = document.getElementById("popCuotas");
-  document.getElementById("popBtn").href = "https://wa.me/50577245711?text=" + encodeURIComponent("Hola WF Store, quiero cotizar un producto en cuotas (tarjeta o Credex).");
-  function cerrar() { pop.classList.remove("abierto"); }
-  pop.addEventListener("click", function (e) { if (e.target === pop || e.target.classList.contains("pop-cerrar") || e.target.id === "popVer") cerrar(); });
-  document.getElementById("popBtn").addEventListener("click", function () { setTimeout(cerrar, 300); });
+  var WA = "https://wa.me/50577245711?text=";
+  document.getElementById("popBtn").href = WA + encodeURIComponent("Hola WF Store, quiero cotizar un producto en cuotas (tarjeta o Credex).");
+  document.querySelectorAll("#popAsesoria [data-msg]").forEach(function (a) { a.href = WA + encodeURIComponent(a.dataset.msg); });
+  var pops = [document.getElementById("popCuotas"), document.getElementById("popAsesoria")];
+  function cerrar() { pops.forEach(function (p) { p.classList.remove("abierto"); }); }
+  pops.forEach(function (pop) {
+    pop.addEventListener("click", function (e) {
+      if (e.target === pop || e.target.classList.contains("pop-cerrar") || e.target.classList.contains("pop-sec")) cerrar();
+      else if (e.target.closest(".pop-btn")) setTimeout(cerrar, 300);
+    });
+  });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrar(); });
   try { if (sessionStorage.getItem("wf_pop_cuotas")) return; } catch (e) {}
   function mostrar() {
     // Si el cliente está viendo un producto, esperamos a que lo cierre
     var m = document.getElementById("modal");
     if (m && m.classList.contains("abierto")) return setTimeout(mostrar, 3000);
-    pop.classList.add("abierto");
+    // Quien vuelve (2.ª visita o más) ve la asesoría; quien llega por primera vez, las cuotas
+    var regresa = (window.WF_VISITA || 1) >= 2;
+    (regresa ? pops[1] : pops[0]).classList.add("abierto");
     try { sessionStorage.setItem("wf_pop_cuotas", "1"); } catch (e) {}
-    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: "popup-cuotas-visto", title: "Pop-up cuotas", event: true});
+    var nombre = regresa ? "popup-asesoria-visto" : "popup-cuotas-visto";
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: nombre, title: nombre, event: true});
   }
   setTimeout(mostrar, 5000);
 })();
