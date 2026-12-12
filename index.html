@@ -170,7 +170,7 @@
   .reg .error { color:#c62828; font-size:.85rem; margin:8px 0 0; min-height:1em; }
   .reg .nota { color:#8a83a8; font-size:.78rem; margin:10px 0 0; }
   .reg .perfiles { display:grid; gap:10px; }
-  .reg .perfil { display:flex; gap:12px; align-items:center; text-align:left; border:2px solid #eadff7; background:#fff7fb; border-radius:14px; padding:14px; cursor:pointer; font:inherit; }
+  .reg .perfil { color:inherit; text-decoration:none; display:flex; gap:12px; align-items:center; text-align:left; border:2px solid #eadff7; background:#fff7fb; border-radius:14px; padding:14px; cursor:pointer; font:inherit; }
   .reg .perfil span { font-size:1.6rem; }
   .reg .perfil b { display:block; font-size:1rem; }
   .reg .perfil small { color:#6b6488; }
@@ -418,7 +418,7 @@ function elegirFarmasi() {
   contar("registro/farmasi/abrir");
   abrirReg(`<div class="form"><h3>Farmasi</h3><p class="sub">¿Cómo querés comprar?</p>
     <div class="perfiles">
-      <button type="button" class="perfil" data-perfil="Farmasi detalle"><span>🛍️</span><div><b>Al detalle</b><small>Para mí o para regalar</small></div></button>
+      <a class="perfil" target="_blank" rel="noopener" data-evento="farmasi" data-titulo="Maquillaje Farmasi" href="${waLink("Hola WF Store, quiero ver el catálogo de Farmasi.")}"><span>🛍️</span><div><b>Al detalle</b><small>Te mandamos el catálogo por WhatsApp</small></div></a>
       <button type="button" class="perfil" data-perfil="Farmasi distribuidor"><span>💼</span><div><b>Quiero ser distribuidor/a</b><small>Comprar por volumen para revender</small></div></button>
     </div></div>`);
 }
@@ -460,6 +460,7 @@ document.addEventListener("click", e => {
   const r = e.target.closest("[data-registro]");
   if (r) { if (r.dataset.registro === "mayorista") { contar("registro/mayorista/abrir"); formReg("Mayorista"); } else elegirFarmasi(); return; }
   const p = e.target.closest("#regCont .perfil");
+  if (p && p.tagName === "A") { contar("registro/farmasi-catalogo"); setTimeout(cerrarReg, 300); return; }
   if (p) return formReg(p.dataset.perfil);
   const g = e.target.closest("#regCont a[data-grupo]");
   if (g) contar("grupo/" + g.dataset.grupo);
