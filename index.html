@@ -418,6 +418,7 @@ function elegirFarmasi() {
   contar("registro/farmasi/abrir");
   abrirReg(`<div class="form"><h3>Farmasi</h3><p class="sub">¿Cómo querés comprar?</p>
     <div class="perfiles">
+      <a class="perfil" href="farmasi.html" data-ver="1"><span>🛒</span><div><b>Ver productos disponibles</b><small>Con precio y envío gratis en Managua</small></div></a>
       <a class="perfil" target="_blank" rel="noopener" data-evento="farmasi" data-titulo="Maquillaje Farmasi" href="${waLink("Hola WF Store, quiero ver el catálogo de Farmasi.")}"><span>🛍️</span><div><b>Al detalle</b><small>Te mandamos el catálogo por WhatsApp</small></div></a>
       <button type="button" class="perfil" data-perfil="Farmasi distribuidor"><span>💼</span><div><b>Quiero ser distribuidor/a</b><small>Comprar por volumen para revender</small></div></button>
     </div></div>`);
@@ -460,6 +461,7 @@ document.addEventListener("click", e => {
   const r = e.target.closest("[data-registro]");
   if (r) { if (r.dataset.registro === "mayorista") { contar("registro/mayorista/abrir"); formReg("Mayorista"); } else elegirFarmasi(); return; }
   const p = e.target.closest("#regCont .perfil");
+  if (p && p.dataset.ver) { contar("registro/farmasi-pagina"); return; }
   if (p && p.tagName === "A") { contar("registro/farmasi-catalogo"); setTimeout(cerrarReg, 300); return; }
   if (p) return formReg(p.dataset.perfil);
   const g = e.target.closest("#regCont a[data-grupo]");

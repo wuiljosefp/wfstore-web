@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farmasi · WF Store</title>
+<meta name="description" content="Maquillaje Farmasi, cuidado de piel Dr. C. Tuna y suplementos Nutriplus en existencia. Envío gratis en Managua. Pedí por WhatsApp.">
+<meta property="og:title" content="Farmasi en WF Store">
+<meta property="og:description" content="Productos Farmasi en existencia. Envío gratis en Managua.">
+<style>
+  :root { --rosa:#d6336c; --rosa-osc:#b0204f; --brand:#5410F6; --gold:#FFDE3A; --wa:#25D366; --bg:#fff5f8; --text:#2a1220; --muted:#7a6070; --linea:#f3d6e1; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { background:linear-gradient(135deg,#e0457c,var(--rosa-osc)); color:#fff; padding:12px 14px 18px; }
+  .barra { display:flex; align-items:center; gap:10px; max-width:1100px; margin:0 auto; }
+  .barra img { width:40px; height:40px; border-radius:50%; background:#fff; border:2px solid var(--gold); }
+  .barra a.volver { color:#fff; text-decoration:none; font-weight:600; font-size:.9rem; margin-left:auto; background:rgba(255,255,255,.18); padding:6px 12px; border-radius:16px; }
+  .barra b { font-size:1.05rem; }
+  .hero { max-width:1100px; margin:12px auto 0; }
+  .hero h1 { margin:0 0 4px; font-size:1.6rem; }
+  .hero p { margin:0; opacity:.95; }
+  main { max-width:1100px; margin:0 auto; padding:14px; }
+  .envio { background:#fff; border:1px solid var(--linea); border-radius:16px; padding:12px 14px; margin-bottom:14px; }
+  .envio h2 { margin:0 0 8px; font-size:1rem; color:var(--rosa-osc); }
+  .envio ul { margin:0; padding:0; list-style:none; display:grid; gap:6px; font-size:.9rem; }
+  .envio li span { margin-right:6px; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:12px; }
+  .chips button { flex:0 0 auto; border:1px solid var(--linea); background:#fff; color:var(--text); padding:8px 14px; border-radius:18px; font-weight:600; cursor:pointer; }
+  .chips button.activo { background:var(--rosa); color:#fff; border-color:var(--rosa); }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  @media (min-width:700px) { .grid { grid-template-columns:repeat(3,1fr); } }
+  @media (min-width:1000px) { .grid { grid-template-columns:repeat(4,1fr); } }
+  .prod { background:#fff; border:1px solid var(--linea); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+  .prod img { width:100%; height:auto; aspect-ratio:1; object-fit:contain; background:#fff; display:block; }
+  .prod .info { padding:10px; display:flex; flex-direction:column; gap:3px; flex:1; }
+  .linea { font-size:.7rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--rosa); }
+  .prod h3 { margin:0; font-size:.95rem; line-height:1.2; }
+  .prod small { color:var(--muted); font-size:.75rem; }
+  .precio { font-size:1.15rem; margin:4px 0 6px; margin-top:auto; padding-top:6px; }
+  .pedir { display:block; text-align:center; background:var(--wa); color:#fff; text-decoration:none; font-weight:700; font-size:.88rem; padding:10px 6px; border-radius:12px; }
+  .mas { text-align:center; background:#fff; border:1px dashed var(--rosa); border-radius:16px; padding:16px; margin:18px 0 8px; }
+  .mas a { display:inline-block; margin-top:8px; background:var(--rosa); color:#fff; text-decoration:none; font-weight:700; padding:10px 16px; border-radius:12px; }
+  footer { text-align:center; color:var(--muted); font-size:.8rem; padding:16px; }
+  footer a { color:var(--brand); }
+</style>
+<!-- MEDICION: contador y píxel (la vista previa los quita) -->
+<script data-goatcounter="https://wfstore.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- Meta Pixel (WF Store Tienda Web) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1193091049946000');
+fbq('track', 'PageView');
+// Cada clic que abre WhatsApp cuenta como Contact; los de producto y el formulario de descuento, además como Lead
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href*="wa.me/"]'); if (!a) return;
+  var ev = a.dataset.evento || '', sku = ev.split('/')[1];
+  var datos = sku ? {content_ids: [sku], content_name: a.dataset.titulo || '', content_type: 'product'} : {};
+  fbq('track', 'Contact', datos);
+  if (sku) fbq('track', 'Lead', datos);
+  // Intención de compra: habilita optimizar campañas de Ventas
+  if (sku) {
+    var p = (typeof PRODUCTOS !== 'undefined') && PRODUCTOS[sku];
+    var conPrecio = /^(pedido|comprar)\//.test(ev) && p && p.precio;
+    fbq('track', 'InitiateCheckout', Object.assign({num_items: 1}, datos, conPrecio ? {value: Number(p.precio), currency: 'USD'} : {}));
+  }
+});
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1193091049946000&ev=PageView&noscript=1"/></noscript>
+<!-- Fin Meta Pixel -->
+<!-- /MEDICION -->
+</head>
+<body>
+<header>
+  <div class="barra"><img src="data/logo.webp" alt="WF Store"><b>WF Store</b><a class="volver" href="./">← Tienda</a></div>
+  <div class="hero"><h1>Farmasi</h1><p>Maquillaje, cuidado de piel y suplementos en existencia.</p></div>
+</header>
+<main>
+  <section class="envio" aria-label="Envío y pago">
+    <h2>Envío y pago</h2>
+    <ul>
+      <li><span>🚚</span><b>Envío gratis en Managua</b>, ya incluido en el precio.</li>
+      <li><span>📦</span>A departamentos enviamos por Cargo Trans o encomienda a cabeceras departamentales; el envío se cotiza aparte.</li>
+      <li><span>⏱️</span>Recibís tu pedido en hasta 3 días hábiles.</li>
+      <li><span>🏦</span>Pago por transferencia o depósito a cuenta.</li>
+    </ul>
+  </section>
+  <div class="chips" role="tablist">
+    <button class="activo" data-f="todo">Todo</button>
+    <button data-f="maquillaje">Maquillaje</button>
+    <button data-f="piel">Piel y cuerpo</button>
+    <button data-f="nutri">Suplementos</button>
+  </div>
+  <div class="grid" id="grid">
+<article class="prod" data-g="maquillaje">
+  <img src="data/farmasi/labial-ruby.webp" alt="Labial cremoso 13 Ruby" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Farmasi</span><h3>Labial cremoso 13 Ruby</h3><small>Creamy Lipstick, rojo clásico</small>
+  <b class="precio">C$ 984</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Labial cremoso 13 Ruby" data-slug="labial-ruby" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Labial%20cremoso%2013%20Ruby%20%28Farmasi%29%20de%20C%24%20984.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="maquillaje">
+  <img src="data/farmasi/latina-lip.webp" alt="Latina Lip Lacquer 07 Expresiva" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Farmasi</span><h3>Latina Lip Lacquer 07 Expresiva</h3><small>Labial líquido de alto brillo</small>
+  <b class="precio">C$ 1,021</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Latina Lip Lacquer 07 Expresiva" data-slug="latina-lip" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Latina%20Lip%20Lacquer%2007%20Expresiva%20%28Farmasi%29%20de%20C%24%201%2C021.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="maquillaje">
+  <img src="data/farmasi/zen-mascara.webp" alt="Máscara de pestañas Zen" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Farmasi</span><h3>Máscara de pestañas Zen</h3><small>Extension Lash, alarga y separa</small>
+  <b class="precio">C$ 614</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Máscara de pestañas Zen" data-slug="zen-mascara" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20M%C3%A1scara%20de%20pesta%C3%B1as%20Zen%20%28Farmasi%29%20de%20C%24%20614.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="maquillaje">
+  <img src="data/farmasi/primer-sombras.webp" alt="Primer para sombras" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Farmasi</span><h3>Primer para sombras</h3><small>Eye Shadow Primer, fija tus sombras</small>
+  <b class="precio">C$ 799</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Primer para sombras" data-slug="primer-sombras" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Primer%20para%20sombras%20%28Farmasi%29%20de%20C%24%20799.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="maquillaje">
+  <img src="data/farmasi/loose-powder.webp" alt="Polvo traslúcido suelto" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Farmasi</span><h3>Polvo traslúcido suelto</h3><small>Loose Powder, sella el maquillaje</small>
+  <b class="precio">C$ 1,280</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Polvo traslúcido suelto" data-slug="loose-powder" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Polvo%20trasl%C3%BAcido%20suelto%20%28Farmasi%29%20de%20C%24%201%2C280.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="piel">
+  <img src="data/farmasi/crema-manos.webp" alt="Crema de manos karité y almendra" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Farmasi</span><h3>Crema de manos karité y almendra</h3><small>Shea Butter &amp; Almond Hand Cream</small>
+  <b class="precio">C$ 503</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Crema de manos karité y almendra" data-slug="crema-manos" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Crema%20de%20manos%20karit%C3%A9%20y%20almendra%20%28Farmasi%29%20de%20C%24%20503.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="piel">
+  <img src="data/farmasi/calendula-tonico.webp" alt="Tónico facial Calendula" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Dr. C. Tuna</span><h3>Tónico facial Calendula</h3><small>Calendula Face Toner</small>
+  <b class="precio">C$ 910</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Tónico facial Calendula" data-slug="calendula-tonico" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20T%C3%B3nico%20facial%20Calendula%20%28Dr.%20C.%20Tuna%29%20de%20C%24%20910.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="piel">
+  <img src="data/farmasi/calendula-limpiador.webp" alt="Limpiador facial Calendula" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Dr. C. Tuna</span><h3>Limpiador facial Calendula</h3><small>Calendula Face Wash</small>
+  <b class="precio">C$ 614</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Limpiador facial Calendula" data-slug="calendula-limpiador" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Limpiador%20facial%20Calendula%20%28Dr.%20C.%20Tuna%29%20de%20C%24%20614.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="piel">
+  <img src="data/farmasi/calendula-crema.webp" alt="Crema facial Calendula" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Dr. C. Tuna</span><h3>Crema facial Calendula</h3><small>Calendula Face Cream</small>
+  <b class="precio">C$ 1,095</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Crema facial Calendula" data-slug="calendula-crema" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Crema%20facial%20Calendula%20%28Dr.%20C.%20Tuna%29%20de%20C%24%201%2C095.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="piel">
+  <img src="data/farmasi/teatree-limpiador.webp" alt="Limpiador facial Tea Tree" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Dr. C. Tuna</span><h3>Limpiador facial Tea Tree</h3><small>Tea Tree Face Wash</small>
+  <b class="precio">C$ 910</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Limpiador facial Tea Tree" data-slug="teatree-limpiador" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Limpiador%20facial%20Tea%20Tree%20%28Dr.%20C.%20Tuna%29%20de%20C%24%20910.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="piel">
+  <img src="data/farmasi/age-reversist.webp" alt="Limpiador exfoliante Age Reversist" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Dr. C. Tuna</span><h3>Limpiador exfoliante Age Reversist</h3><small>Age Reversist Exfoliating Cleanser</small>
+  <b class="precio">C$ 1,835</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Limpiador exfoliante Age Reversist" data-slug="age-reversist" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Limpiador%20exfoliante%20Age%20Reversist%20%28Dr.%20C.%20Tuna%29%20de%20C%24%201%2C835.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="piel">
+  <img src="data/farmasi/spf50.webp" alt="Protector solar facial SPF 50+" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Dr. C. Tuna</span><h3>Protector solar facial SPF 50+</h3><small>Sun Face Cream SPF 50 Plus</small>
+  <b class="precio">C$ 984</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Protector solar facial SPF 50+" data-slug="spf50" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Protector%20solar%20facial%20SPF%2050%2B%20%28Dr.%20C.%20Tuna%29%20de%20C%24%20984.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="piel">
+  <img src="data/farmasi/aqua-mask.webp" alt="Mascarilla facial hidratante Aqua" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Dr. C. Tuna</span><h3>Mascarilla facial hidratante Aqua</h3><small>Aqua Sheet Mask, precio por unidad</small>
+  <b class="precio">C$ 374</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Mascarilla facial hidratante Aqua" data-slug="aqua-mask" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Mascarilla%20facial%20hidratante%20Aqua%20%28Dr.%20C.%20Tuna%29%20de%20C%24%20374.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="piel">
+  <img src="data/farmasi/shampoo-hidratante.webp" alt="Shampoo hidratante" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Dr. C. Tuna</span><h3>Shampoo hidratante</h3><small>Hydrating Shampoo</small>
+  <b class="precio">C$ 1,428</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Shampoo hidratante" data-slug="shampoo-hidratante" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Shampoo%20hidratante%20%28Dr.%20C.%20Tuna%29%20de%20C%24%201%2C428.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="piel">
+  <img src="data/farmasi/flaunt-gel.webp" alt="Gel corporal Flaunt It!" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Dr. C. Tuna</span><h3>Gel corporal Flaunt It!</h3><small>Body Sculpting Gel</small>
+  <b class="precio">C$ 1,835</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Gel corporal Flaunt It!" data-slug="flaunt-gel" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Gel%20corporal%20Flaunt%20It%21%20%28Dr.%20C.%20Tuna%29%20de%20C%24%201%2C835.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="piel">
+  <img src="data/farmasi/flaunt-scrub.webp" alt="Exfoliante corporal Flaunt It!" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Dr. C. Tuna</span><h3>Exfoliante corporal Flaunt It!</h3><small>Body Sculpting Scrub</small>
+  <b class="precio">C$ 1,465</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Exfoliante corporal Flaunt It!" data-slug="flaunt-scrub" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Exfoliante%20corporal%20Flaunt%20It%21%20%28Dr.%20C.%20Tuna%29%20de%20C%24%201%2C465.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="piel">
+  <img src="data/farmasi/gel-paprika.webp" alt="Gel de masaje Pimentón y Chile" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Dr. C. Tuna</span><h3>Gel de masaje Pimentón y Chile</h3><small>Paprika &amp; Chili Balsam Massage Gel</small>
+  <b class="precio">C$ 762</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Gel de masaje Pimentón y Chile" data-slug="gel-paprika" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Gel%20de%20masaje%20Piment%C3%B3n%20y%20Chile%20%28Dr.%20C.%20Tuna%29%20de%20C%24%20762.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="nutri">
+  <img src="data/farmasi/gummies-acv.webp" alt="Gomitas Vinagre de Manzana" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Nutriplus</span><h3>Gomitas Vinagre de Manzana</h3><small>Gummies Apple Cider Vinegar, 60 gomitas</small>
+  <b class="precio">C$ 1,761</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Gomitas Vinagre de Manzana" data-slug="gummies-acv" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Gomitas%20Vinagre%20de%20Manzana%20%28Nutriplus%29%20de%20C%24%201%2C761.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="nutri">
+  <img src="data/farmasi/gummies-kids.webp" alt="Gomitas Multivitamínico Kids" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Nutriplus</span><h3>Gomitas Multivitamínico Kids</h3><small>Gummies Kids+, 60 gomitas</small>
+  <b class="precio">C$ 1,761</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Gomitas Multivitamínico Kids" data-slug="gummies-kids" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Gomitas%20Multivitam%C3%ADnico%20Kids%20%28Nutriplus%29%20de%20C%24%201%2C761.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="nutri">
+  <img src="data/farmasi/gummies-radiant.webp" alt="Gomitas Radiant Mind" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Nutriplus</span><h3>Gomitas Radiant Mind</h3><small>Gummies Radiant Mind, 60 gomitas</small>
+  <b class="precio">C$ 1,761</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Gomitas Radiant Mind" data-slug="gummies-radiant" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Gomitas%20Radiant%20Mind%20%28Nutriplus%29%20de%20C%24%201%2C761.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="nutri">
+  <img src="data/farmasi/gummies-cyclical.webp" alt="Gomitas Cyclical Relief" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Nutriplus</span><h3>Gomitas Cyclical Relief</h3><small>Gummies Cyclical Relief, 60 gomitas</small>
+  <b class="precio">C$ 1,761</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Gomitas Cyclical Relief" data-slug="gummies-cyclical" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Gomitas%20Cyclical%20Relief%20%28Nutriplus%29%20de%20C%24%201%2C761.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="nutri">
+  <img src="data/farmasi/nutriplus-colageno.webp" alt="Colágeno en tabletas" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Nutriplus</span><h3>Colágeno en tabletas</h3><small>Beauty Collagen</small>
+  <b class="precio">C$ 1,354</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Colágeno en tabletas" data-slug="nutriplus-colageno" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Col%C3%A1geno%20en%20tabletas%20%28Nutriplus%29%20de%20C%24%201%2C354.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+<article class="prod" data-g="nutri">
+  <img src="data/farmasi/nutriplus-restore.webp" alt="Restore" loading="lazy" width="600" height="600">
+  <div class="info"><span class="linea">Nutriplus</span><h3>Restore</h3><small>Nutriplus Restore</small>
+  <b class="precio">C$ 2,686</b>
+  <a class="pedir" target="_blank" rel="noopener" data-evento="farmasi-pedido" data-titulo="Restore" data-slug="nutriplus-restore" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20Restore%20%28Nutriplus%29%20de%20C%24%202%2C686.%20%C2%BFEst%C3%A1%20disponible%3F">Pedir por WhatsApp</a></div>
+</article>
+  </div>
+  <div class="mas"><b>¿Buscás otro producto Farmasi?</b><br><small>Te mandamos el catálogo completo por WhatsApp.</small><br>
+    <a target="_blank" rel="noopener" data-evento="farmasi" data-titulo="Catálogo Farmasi" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20ver%20el%20cat%C3%A1logo%20de%20Farmasi.">Pedir el catálogo</a></div>
+</main>
+<footer>WF Store · Managua, Nicaragua · <a href="./">Ver toda la tienda</a></footer>
+<script>
+(function () {
+  var chips = document.querySelectorAll(".chips button"), prods = document.querySelectorAll(".prod");
+  chips.forEach(function (b) { b.addEventListener("click", function () {
+    chips.forEach(function (c) { c.classList.toggle("activo", c === b); });
+    prods.forEach(function (p) { p.style.display = (b.dataset.f === "todo" || p.dataset.g === b.dataset.f) ? "" : "none"; });
+  }); });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest(".pedir, .mas a"); if (!a) return;
+    var path = a.dataset.slug ? "farmasi/pedido-" + a.dataset.slug : "farmasi/catalogo";
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: path, title: a.dataset.titulo || path, event: true});
+  });
+})();
+</script>
+</body>
+</html>
