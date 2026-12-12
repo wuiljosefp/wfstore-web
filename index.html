@@ -717,6 +717,29 @@ window.addEventListener("hashchange", () => mostrar(true));
   @keyframes popFondo { from { opacity:0 } }
   @keyframes popEntra { from { transform:scale(.6) translateY(40px); opacity:0 } }
   @keyframes popLatido { 50% { transform:scale(1.04) } }
+  /* Ruleta de Navidad */
+  #popRuleta { overflow-y:auto; }
+  #popRuleta .pop-cuerpo { padding-top:14px; }
+  #popRuleta h2 { margin-top:2px; }
+  .rul-zona { position:relative; width:240px; height:240px; margin:8px auto 16px; }
+  .rul-flecha { position:absolute; top:-12px; left:50%; margin-left:-15px; width:0; height:0; border-left:15px solid transparent; border-right:15px solid transparent; border-top:28px solid #fff; z-index:2; filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+  .rul-rueda { position:relative; width:100%; height:100%; border-radius:50%; border:6px solid #FFDE3A; box-sizing:border-box;
+    box-shadow:0 0 0 4px rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.35);
+    background:conic-gradient(#FFDE3A 0 45deg,#e53935 45deg 90deg,#0f9d58 90deg 135deg,#e53935 135deg 180deg,#0f9d58 180deg 225deg,#e53935 225deg 270deg,#0f9d58 270deg 315deg,#e53935 315deg 360deg);
+    transition:transform 5s cubic-bezier(.12,.8,.18,1); }
+  .rul-seg { position:absolute; left:50%; top:0; width:64px; margin-left:-32px; height:50%; transform-origin:50% 100%; padding-top:14px; box-sizing:border-box; font-weight:800; font-size:.6rem; line-height:1.1; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.35); }
+  .rul-seg b { display:block; font-size:1.2rem; color:#4A0BDB; text-shadow:none; }
+  .rul-centro { position:absolute; left:50%; top:50%; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%; background:#fff url(data/logo.webp) center/cover; border:4px solid #FFDE3A; box-sizing:border-box; }
+  .rul-girar { width:100%; background:#FFDE3A; color:#4A0BDB; font-weight:900; font-size:1.15rem; border:0; padding:14px; border-radius:14px; box-shadow:0 6px 0 #c9a800; cursor:pointer; animation:popLatido 1.6s ease-in-out infinite; }
+  .rul-girar:disabled { animation:none; opacity:.75; cursor:default; }
+  .rul-bases { font-size:.74rem; opacity:.85; margin:12px 0 0; line-height:1.35; }
+  .rul-error { color:#FFDE3A; font-weight:700; font-size:.9rem; margin:10px 0 0; min-height:1em; }
+  .rul-res { display:none; }
+  .rul-res.ver { display:block; animation:popEntra .45s cubic-bezier(.2,1.4,.4,1); }
+  .rul-codigo { font-size:1.7rem; font-weight:900; letter-spacing:.14em; background:#fff; color:#4A0BDB; border-radius:12px; padding:8px; margin:6px 0 10px; border:3px dashed #FFDE3A; }
+  .rul-ver { width:100%; background:#FFDE3A; color:#4A0BDB; font-weight:800; font-size:1rem; border:0; padding:13px; border-radius:14px; cursor:pointer; }
+  @media (max-height:700px) { .rul-zona { width:200px; height:200px; } .rul-seg { padding-top:10px; } }
+  @media (prefers-reduced-motion:reduce) { .rul-rueda { transition-duration:1s; } .rul-girar { animation:none; } }
 </style>
 <div class="pop" id="popCuotas" role="dialog" aria-modal="true" aria-label="Comprá en cuotas">
   <div class="pop-caja">
@@ -749,13 +772,43 @@ window.addEventListener("hashchange", () => mostrar(true));
     </div>
   </div>
 </div>
+<div class="pop" id="popRuleta" role="dialog" aria-modal="true" aria-label="Ruleta de Navidad">
+  <div class="pop-caja">
+    <button class="pop-cerrar" aria-label="Cerrar">×</button>
+    <div class="pop-cinta">🎄 RULETA DE NAVIDAD</div>
+    <div class="pop-cuerpo">
+      <div class="rul-juego">
+        <h2>Girá y ganá <span>C$100 de descuento</span></h2>
+        <div class="rul-zona"><div class="rul-flecha"></div><div class="rul-rueda"><div class="rul-seg" style="transform:rotate(22.5deg)"><b>C$100</b></div><div class="rul-seg" style="transform:rotate(67.5deg)">Gracias<br>por<br>participar</div><div class="rul-seg" style="transform:rotate(112.5deg)">Gracias<br>por<br>participar</div><div class="rul-seg" style="transform:rotate(157.5deg)">Gracias<br>por<br>participar</div><div class="rul-seg" style="transform:rotate(202.5deg)">Gracias<br>por<br>participar</div><div class="rul-seg" style="transform:rotate(247.5deg)">Gracias<br>por<br>participar</div><div class="rul-seg" style="transform:rotate(292.5deg)">Gracias<br>por<br>participar</div><div class="rul-seg" style="transform:rotate(337.5deg)">Gracias<br>por<br>participar</div><div class="rul-centro"></div></div></div>
+        <button class="rul-girar" type="button">🎡 Girar la ruleta</button>
+        <p class="rul-error" aria-live="polite"></p>
+        <p class="rul-bases"></p>
+      </div>
+      <div class="rul-res rul-gano">
+        <h2>¡Ganaste <span>C$100 de descuento!</span></h2>
+        <p>Tu código:</p>
+        <div class="rul-codigo"></div>
+        <p class="rul-vence"></p>
+        <a class="pop-btn" data-evento="ruleta-premio" data-titulo="Ruleta premio" target="_blank" rel="noopener" href="#">Canjear por WhatsApp</a>
+        <p class="rul-bases">Mandanos el código por WhatsApp antes de que venza y te descontamos C$100 de tu compra.</p>
+      </div>
+      <div class="rul-res rul-perdio">
+        <h2>Gracias por <span>participar</span> 🎄</h2>
+        <p class="rul-nota">Esta vez no salió el premio. Igual tenemos ofertas de Navidad en cuotas con tarjeta o Credex.</p>
+        <button class="rul-ver" type="button">Ver ofertas de Navidad</button>
+      </div>
+    </div>
+  </div>
+</div>
 <script>
 (function () {
   var WA = "https://wa.me/50577245711?text=";
   document.getElementById("popBtn").href = WA + encodeURIComponent("Hola WF Store, quiero cotizar un producto en cuotas (tarjeta o Credex).");
   document.querySelectorAll("#popAsesoria [data-msg]").forEach(function (a) { a.href = WA + encodeURIComponent(a.dataset.msg); });
-  var pops = [document.getElementById("popCuotas"), document.getElementById("popAsesoria")];
-  function cerrar() { pops.forEach(function (p) { p.classList.remove("abierto"); }); }
+  var pops = [document.getElementById("popCuotas"), document.getElementById("popAsesoria"), document.getElementById("popRuleta")];
+  var R = { url: (typeof CONFIG !== "undefined" && CONFIG.registro) || "", estado: null, vista: false, girando: false, vuelta: 0 };
+  var probarRuleta = /[?&]probar=ruleta/.test(location.search);
+  function cerrar() { if (R.girando) return; pops.forEach(function (p) { p.classList.remove("abierto"); }); }
   pops.forEach(function (pop) {
     pop.addEventListener("click", function (e) {
       if (e.target === pop || e.target.classList.contains("pop-cerrar") || e.target.classList.contains("pop-sec")) cerrar();
@@ -770,6 +823,8 @@ window.addEventListener("hashchange", () => mostrar(true));
     // Si el cliente está viendo un producto, esperamos a que lo cierre
     var m = document.getElementById("modal");
     if (m && m.classList.contains("abierto")) return setTimeout(mostrar, 3000);
+    // Si la ruleta está disponible (y el visitante no giró), sale la ruleta en lugar del pop-up
+    if (ruletaLista()) { abrirRuleta("inicio"); try { localStorage.setItem("wf_pop_visita", String(visita)); } catch (e) {} return; }
     // Quien vuelve (2.ª visita o más) ve la asesoría; quien llega por primera vez, las cuotas
     var regresa = visita >= 2;
     (regresa ? pops[1] : pops[0]).classList.add("abierto");
@@ -777,7 +832,94 @@ window.addEventListener("hashchange", () => mostrar(true));
     var nombre = regresa ? "popup-asesoria-visto" : "popup-cuotas-visto";
     if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: nombre, title: nombre, event: true});
   }
+
+  // ---------- Ruleta de Navidad ----------
+  // La hoja de Google decide si hay premio: uno solo de C$100 por día para toda la tienda.
+  // Si la hoja no responde o el premio del día ya salió, la ruleta no aparece.
+  function contarR(n) { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: n, title: n, event: true}); }
+  function yaGiro() { try { return !!localStorage.getItem("wf_ruleta"); } catch (e) { return true; } }
+  function idVisitante() {
+    try {
+      var id = localStorage.getItem("wf_ruleta_id");
+      if (!id) {
+        var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a);
+        id = Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+        localStorage.setItem("wf_ruleta_id", id);
+      }
+      return id;
+    } catch (e) { return ""; }
+  }
+  function ruletaLista() { return !!R.estado && !R.vista && (probarRuleta || !yaGiro()); }
+  if (R.url && (probarRuleta || !yaGiro()) && window.fetch) {
+    fetch(R.url + "?accion=ruleta-estado").then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok && j.disponible) {
+        R.estado = j;
+        pops[2].querySelector(".rul-juego .rul-bases").textContent =
+          "Hay un solo premio de C$" + j.premio + " por día para toda la tienda. Mientras no haya salido, cada giro tiene 1 posibilidad en " + j.probabilidad +
+          " de ganarlo. Un giro por visitante. El cupón vale " + j.horas + " horas y se canjea por WhatsApp en tu compra.";
+        revisarNavidad();
+      }
+    }).catch(function () {});
+  }
+  function abrirRuleta(origen) {
+    R.vista = true;
+    pops.forEach(function (p) { p.classList.remove("abierto"); });
+    pops[2].classList.add("abierto");
+    contarR("ruleta-vista/" + origen);
+  }
+  // Al entrar a Ofertas de Navidad también sale la ruleta
+  function revisarNavidad() {
+    if (!/ver=navidad/.test(location.hash) || !ruletaLista()) return;
+    setTimeout(function () {
+      var m = document.getElementById("modal");
+      if (!/ver=navidad/.test(location.hash) || !ruletaLista() || (m && m.classList.contains("abierto"))) return;
+      abrirRuleta("navidad");
+      try { localStorage.setItem("wf_pop_visita", String(window.WF_VISITA || 1)); } catch (e) {}
+    }, 1500);
+  }
+  window.addEventListener("hashchange", revisarNavidad);
+  function mostrarResultado(j) {
+    pops[2].querySelector(".rul-juego").style.display = "none";
+    if (j.gano) {
+      var caja = pops[2].querySelector(".rul-gano");
+      caja.querySelector(".rul-codigo").textContent = j.codigo;
+      var vence = "";
+      try { vence = new Date(j.vence).toLocaleString("es-NI", {timeZone: "America/Managua", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit"}); } catch (e) {}
+      caja.querySelector(".rul-vence").textContent = vence ? "Válido hasta el " + vence.replace(/\.$/, "") + "." : "Válido por 24 horas.";
+      caja.querySelector(".pop-btn").href = WA + encodeURIComponent("Hola WF Store, gané C$100 de descuento en la ruleta de Navidad. Mi código es " + j.codigo + ".");
+      caja.classList.add("ver");
+      contarR("ruleta-gano");
+    } else {
+      var p2 = pops[2].querySelector(".rul-perdio");
+      if (j.agotado) p2.querySelector(".rul-nota").textContent = "El premio de hoy acaba de salir. Igual tenemos ofertas de Navidad en cuotas con tarjeta o Credex.";
+      p2.classList.add("ver");
+      contarR("ruleta-gracias");
+    }
+  }
+  pops[2].querySelector(".rul-girar").addEventListener("click", function () {
+    var btn = this, err = pops[2].querySelector(".rul-error"), id = idVisitante();
+    if (!id || !R.url) { err.textContent = "No se pudo girar en este navegador."; return; }
+    btn.disabled = true; btn.textContent = "Girando…"; err.textContent = ""; R.girando = true;
+    fetch(R.url + "?accion=ruleta-girar&id=" + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok) throw new Error("sin respuesta");
+      try { localStorage.setItem("wf_ruleta", JSON.stringify(j)); } catch (e) {}
+      // La flecha queda arriba: el segmento 0 es el premio, del 1 al 7 dice "Gracias por participar"
+      var seg = j.gano ? 0 : 1 + Math.floor(Math.random() * 7);
+      var angulo = 360 - (seg * 45 + 22.5) + (Math.random() * 26 - 13);
+      R.vuelta += 360 * 6 + ((angulo - R.vuelta % 360) + 360) % 360;
+      var rueda = pops[2].querySelector(".rul-rueda"), listo = false;
+      function fin() { if (listo) return; listo = true; R.girando = false; setTimeout(function () { mostrarResultado(j); }, 500); }
+      rueda.addEventListener("transitionend", fin, {once: true});
+      setTimeout(fin, 5600);
+      rueda.style.transform = "rotate(" + R.vuelta + "deg)";
+    }).catch(function () {
+      R.girando = false; btn.disabled = false; btn.textContent = "🎡 Girar la ruleta";
+      err.textContent = "No pudimos girar ahora. Probá de nuevo en un rato.";
+    });
+  });
+  pops[2].querySelector(".rul-ver").addEventListener("click", function () { cerrar(); location.hash = "ver=navidad"; });
   setTimeout(mostrar, 5000);
+  revisarNavidad();
 })();
 </script>
 <script>
