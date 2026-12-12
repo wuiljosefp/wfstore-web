@@ -123,8 +123,7 @@ document.querySelectorAll("[data-redes]").forEach(el => {
 // Sugerencias de productos y producto pre-llenado (?p=SKU)
 (async () => {
   let items = [];
-  try { items = (await (await fetch("https://fjmendez.app/api/c/wfstoreni")).json()).items; }
-  catch (e) { try { items = (await (await fetch("data/catalogo.json")).json()).items; } catch (e2) {} }
+  try { items = (await (await fetch("data/catalogo.json", {cache: "no-cache"})).json()).items; } catch (e) {}
   items = (items || []).filter(p => p.disponible);
   const sku = new URLSearchParams(location.search).get("p");
   const elegido = items.find(p => p.sku === sku);
