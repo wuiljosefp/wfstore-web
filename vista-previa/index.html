@@ -152,7 +152,30 @@
   .extra.mayor small { color:#dcf5e6; }
   .extra.farmasi { background:linear-gradient(135deg,#ff5fa2,#d6336c); color:#fff; }
   .extra.farmasi small { color:#ffe3ef; }
+  button.extra { border:0; text-align:left; font:inherit; cursor:pointer; width:100%; }
   @media (min-width:700px) { .extra { min-height:100px; } }
+  /* Registro de mayoristas y Farmasi */
+  .reg .form { padding:22px 18px 20px; }
+  .reg h3 { margin:0 34px 4px 0; font-size:1.15rem; color:var(--brand-dark); }
+  .reg p.sub { margin:0 0 14px; color:#5b5577; font-size:.9rem; }
+  .reg label { display:block; font-weight:600; font-size:.88rem; margin:10px 0 4px; }
+  .reg input, .reg select { width:100%; padding:11px 12px; border:1px solid #cfc6ef; border-radius:10px; font:inherit; font-size:1rem; background:#fff; }
+  .reg input:focus, .reg select:focus { outline:2px solid var(--brand); border-color:transparent; }
+  .reg .opcional { font-weight:400; color:#8a83a8; }
+  .reg .trampa { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  .reg .enviar { width:100%; margin-top:16px; background:var(--brand); color:#fff; border:0; border-radius:12px; padding:13px; font-weight:700; font-size:1rem; cursor:pointer; }
+  .reg .enviar[disabled] { opacity:.6; cursor:wait; }
+  .reg .error { color:#c62828; font-size:.85rem; margin:8px 0 0; min-height:1em; }
+  .reg .nota { color:#8a83a8; font-size:.78rem; margin:10px 0 0; }
+  .reg .perfiles { display:grid; gap:10px; }
+  .reg .perfil { display:flex; gap:12px; align-items:center; text-align:left; border:2px solid #eadff7; background:#fff7fb; border-radius:14px; padding:14px; cursor:pointer; font:inherit; }
+  .reg .perfil span { font-size:1.6rem; }
+  .reg .perfil b { display:block; font-size:1rem; }
+  .reg .perfil small { color:#6b6488; }
+  .reg .perfil:hover { border-color:#d6336c; }
+  .reg .listo { text-align:center; padding:28px 18px 22px; }
+  .reg .listo .ico { font-size:2.6rem; }
+  .reg .btn-wa { display:block; margin-top:16px; background:#25D366; color:#fff; text-decoration:none; font-weight:700; padding:13px; border-radius:12px; }
   /* Pedir por WhatsApp lo que no está en la página */
   .otros { display:flex; flex-direction:column; gap:6px; background:#fff; border:2px dashed var(--brand); border-radius:16px; padding:16px; margin:18px 0 6px; text-align:center; }
   .otros b { font-size:1.05rem; color:var(--brand-dark); }
@@ -194,12 +217,12 @@
     <div class="titulo-sec"><h2>Destacados</h2><button data-ir="cat=SMARTPHONE">Ver todos ›</button></div>
     <div class="grid" id="destacados"><p class="estado">Cargando productos…</p></div>
     <div class="extras">
-      <a class="extra mayor" target="_blank" rel="noopener" data-evento="mayoristas" data-titulo="Grupo de mayoristas" href="https://chat.whatsapp.com/HuGLnYUqQznFL4bqc93xYg">
-        <span class="ico">📦</span><b>Mayoristas</b><small>Precios por volumen para revender</small><span class="cta">Unirme al grupo ›</span>
-      </a>
-      <a class="extra farmasi" target="_blank" rel="noopener" data-evento="farmasi" data-titulo="Maquillaje Farmasi" href="https://wa.me/50577245711?text=Hola%20WF%20Store%2C%20quiero%20ver%20el%20cat%C3%A1logo%20de%20maquillaje%20Farmasi">
-        <span class="ico">💄</span><b>Maquillaje Farmasi</b><small>Labiales, bases, sombras y más</small><span class="cta">Ver catálogo por WhatsApp ›</span>
-      </a>
+      <button type="button" class="extra mayor" data-registro="mayorista">
+        <span class="ico">📦</span><b>Mayoristas</b><small>Precios por volumen para revender</small><span class="cta">Registrarme ›</span>
+      </button>
+      <button type="button" class="extra farmasi" data-registro="farmasi">
+        <span class="ico">💄</span><b>Maquillaje Farmasi</b><small>Al detalle o como distribuidora</small><span class="cta">Quiero Farmasi ›</span>
+      </button>
     </div>
     <div class="titulo-sec"><h2>Comprá por categoría</h2></div>
     <div class="cuadros" id="cuadros"></div>
@@ -231,12 +254,18 @@
   <p>Precios en córdobas, sujetos a disponibilidad. Confirmá existencia y precio final por WhatsApp.</p>
   <p>WF Store · WhatsApp +505 7724 5711</p>
 </footer>
+<div class="modal" id="modalReg"><div class="caja reg"><button class="cerrar" aria-label="Cerrar">×</button><div id="regCont"></div></div></div>
 <div class="modal" id="modal"><div class="caja"><button class="cerrar" aria-label="Cerrar">×</button><div id="modalCont"></div></div></div>
 <script>
 // ===== Configuración =====
 const CONFIG = {
   datos: "data/catalogo.json",                     // catálogo filtrado que publica el repo privado cada día
   whatsapp: "50577245711",
+  // Formularios de Mayoristas y Farmasi: dirección de la aplicación web de Google Apps Script que guarda en la hoja
+  // "WF Store · Registros Mayoristas y Farmasi". Vacía = no se guarda, pero el formulario sigue funcionando.
+  registro: "",
+  grupoMayoristas: "https://chat.whatsapp.com/HuGLnYUqQznFL4bqc93xYg",
+  grupoFarmasi: "https://chat.whatsapp.com/BOHsk4HSdsL4ldPiRXyEph",
   tipoCambio: 37,                                    // córdobas por dólar
   porPagina: 24,                                     // productos que se cargan cada vez en una lista
   // Orden de categorías en la página (las que no estén aquí van al final)
@@ -330,6 +359,86 @@ function abrir(sku, conPrecio) {
   if (window.goatcounter?.count) window.goatcounter.count({path: "ver/" + p.sku, title: p.nombre, event: true});
   if (window.fbq) fbq("track", "ViewContent", Object.assign({content_ids: [p.sku], content_name: p.nombre, content_type: "product"}, conPrecio && p.precio ? {value: Number(p.precio), currency: "USD"} : {}));
 }
+/* ===== Registro de Mayoristas y Farmasi ===== */
+const DEPARTAMENTOS = ["Managua","Boaco","Carazo","Chinandega","Chontales","Costa Caribe Norte","Costa Caribe Sur","Estelí","Granada","Jinotega","León","Madriz","Masaya","Matagalpa","Nueva Segovia","Río San Juan","Rivas"];
+const COMPRAS = ["C$ 1,000 a C$ 5,000","C$ 5,000 a C$ 10,000","C$ 10,000 a C$ 15,000","C$ 15,000 a C$ 20,000","C$ 20,000 a C$ 25,000","C$ 25,000 a C$ 30,000","Más de C$ 30,000"];
+const contar = path => { if (window.goatcounter?.count) window.goatcounter.count({path, title: path, event: true}); };
+function abrirReg(html) { $("#regCont").innerHTML = html; $("#modalReg").classList.add("abierto"); const f = $("#regCont input, #regCont button.perfil"); if (f) f.focus(); }
+function cerrarReg() { $("#modalReg").classList.remove("abierto"); }
+function formReg(tipo) {
+  const negocioOpc = tipo === "Farmasi detalle";
+  const titulos = {
+    "Mayorista": ["Registro de mayoristas", "Llená tus datos y te damos acceso al grupo con precios por volumen."],
+    "Farmasi detalle": ["Farmasi al detalle", "Llená tus datos y te escribimos con el catálogo y los precios."],
+    "Farmasi distribuidor": ["Distribuidores Farmasi", "Llená tus datos y te damos acceso al grupo de distribuidores."]
+  }[tipo];
+  abrirReg(`<form class="form" novalidate data-tipo="${esc(tipo)}">
+    <h3>${titulos[0]}</h3><p class="sub">${titulos[1]}</p>
+    <label for="rNombre">Nombre completo</label><input id="rNombre" name="nombre" autocomplete="name" maxlength="80" required>
+    <label for="rTel">Número de teléfono</label><input id="rTel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="8888 8888" maxlength="16" required>
+    <label for="rNeg">Nombre del negocio${negocioOpc ? ' <span class="opcional">(si tenés)</span>' : ""}</label><input id="rNeg" name="negocio" autocomplete="organization" maxlength="80" ${negocioOpc ? "" : "required"}>
+    <label for="rDep">Departamento</label><select id="rDep" name="departamento" required><option value="">Elegí tu departamento</option>${DEPARTAMENTOS.map(d => `<option>${d}</option>`).join("")}</select>
+    <label for="rCompra">¿Cuánto pensás comprar?</label><select id="rCompra" name="compra" required><option value="">Elegí un rango</option>${COMPRAS.map(c => `<option>${esc(c)}</option>`).join("")}</select>
+    <div class="trampa" aria-hidden="true"><input name="sitio" tabindex="-1" autocomplete="off"></div>
+    <p class="error" role="alert"></p>
+    <button class="enviar" type="submit">Enviar registro</button>
+    <p class="nota">Usamos tus datos solo para atenderte desde WF Store.</p>
+  </form>`);
+}
+function elegirFarmasi() {
+  contar("registro/farmasi/abrir");
+  abrirReg(`<div class="form"><h3>Maquillaje Farmasi</h3><p class="sub">¿Cómo querés comprar?</p>
+    <div class="perfiles">
+      <button type="button" class="perfil" data-perfil="Farmasi detalle"><span>🛍️</span><div><b>Al detalle</b><small>Para mí o para regalar</small></div></button>
+      <button type="button" class="perfil" data-perfil="Farmasi distribuidor"><span>💼</span><div><b>Quiero ser distribuidor/a</b><small>Comprar por volumen para revender</small></div></button>
+    </div></div>`);
+}
+function listoReg(tipo, d) {
+  const nombre = esc(d.nombre.split(" ")[0]);
+  let boton, texto;
+  if (tipo === "Farmasi detalle") {
+    const msg = `Hola WF Store, quiero comprar maquillaje Farmasi al detalle. Soy ${d.nombre}` + (d.negocio ? ` (${d.negocio})` : "") + `, de ${d.departamento}. Compra estimada: ${d.compra}. Mi número: ${d.telefono}.`;
+    texto = "Ya tenemos tus datos. Mandanos el mensaje y te pasamos el catálogo Farmasi con precios.";
+    boton = `<a class="btn-wa" target="_blank" rel="noopener" data-evento="farmasi" data-titulo="Maquillaje Farmasi" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}">Enviar mensaje a WF Store</a>`;
+  } else {
+    const grupo = tipo === "Mayorista" ? CONFIG.grupoMayoristas : CONFIG.grupoFarmasi;
+    texto = tipo === "Mayorista" ? "Quedaste registrado. Unite al grupo de mayoristas para ver precios por volumen." : "Quedaste registrado. Unite al grupo de distribuidores Farmasi.";
+    boton = `<a class="btn-wa" target="_blank" rel="noopener" href="${grupo}" data-grupo="${tipo === "Mayorista" ? "mayoristas" : "farmasi-distribuidores"}">Unirme al grupo de WhatsApp</a>`;
+  }
+  abrirReg(`<div class="listo"><div class="ico">✅</div><h3>¡Listo, ${nombre}!</h3><p class="sub">${texto}</p>${boton}</div>`);
+}
+async function enviarReg(form) {
+  const tipo = form.dataset.tipo, err = form.querySelector(".error"), d = {};
+  new FormData(form).forEach((v, k) => d[k] = String(v).trim());
+  const digitos = d.telefono.replace(/\D/g, "");
+  if (d.sitio) return;
+  if (d.nombre.split(/\s+/).length < 2) { err.textContent = "Escribí tu nombre y apellido."; return $("#rNombre").focus(); }
+  if (digitos.length < 8 || /[^\d+\s-]/.test(d.telefono)) { err.textContent = "Revisá el número de teléfono (8 dígitos)."; return $("#rTel").focus(); }
+  if (tipo !== "Farmasi detalle" && !d.negocio) { err.textContent = "Escribí el nombre de tu negocio."; return $("#rNeg").focus(); }
+  if (!d.departamento) { err.textContent = "Elegí tu departamento."; return $("#rDep").focus(); }
+  if (!d.compra) { err.textContent = "Elegí cuánto pensás comprar."; return $("#rCompra").focus(); }
+  err.textContent = "";
+  const btn = form.querySelector(".enviar"); btn.disabled = true; btn.textContent = "Enviando…";
+  if (CONFIG.registro) {
+    const datos = new URLSearchParams({tipo, nombre: d.nombre, telefono: d.telefono, negocio: d.negocio || "", departamento: d.departamento, compra: d.compra, pagina: location.pathname, sitio: ""});
+    try { await fetch(CONFIG.registro, {method: "POST", mode: "no-cors", body: datos}); }
+    catch (e) { btn.disabled = false; btn.textContent = "Enviar registro"; err.textContent = "No se pudo enviar. Revisá tu conexión e intentá de nuevo."; return; }
+  }
+  contar("registro/" + {"Mayorista": "mayoristas", "Farmasi detalle": "farmasi-detalle", "Farmasi distribuidor": "farmasi-distribuidor"}[tipo]);
+  listoReg(tipo, d);
+}
+document.addEventListener("click", e => {
+  const r = e.target.closest("[data-registro]");
+  if (r) { if (r.dataset.registro === "mayorista") { contar("registro/mayorista/abrir"); formReg("Mayorista"); } else elegirFarmasi(); return; }
+  const p = e.target.closest("#regCont .perfil");
+  if (p) return formReg(p.dataset.perfil);
+  const g = e.target.closest("#regCont a[data-grupo]");
+  if (g) contar("grupo/" + g.dataset.grupo);
+});
+$("#regCont").addEventListener("submit", e => { e.preventDefault(); enviarReg(e.target); });
+$("#modalReg").addEventListener("click", e => { if (e.target.id === "modalReg" || e.target.classList.contains("cerrar")) cerrarReg(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarReg(); });
+
 $("#modal").addEventListener("click", e => { if (e.target.id === "modal" || e.target.classList.contains("cerrar")) $("#modal").classList.remove("abierto"); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") $("#modal").classList.remove("abierto"); });
 document.addEventListener("click", e => {
