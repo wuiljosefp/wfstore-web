@@ -43,19 +43,35 @@ n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '1193091049946000');
-fbq('track', 'PageView');
+// API de conversiones: cada evento sale por el píxel y por el servidor (Worker) con el mismo event_id para deduplicar.
+// Dejar WF_CAPI vacío desactiva el envío al servidor.
+var WF_CAPI = 'https://wfstore-capi.wuilson.workers.dev';
+function wfCookie(n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : undefined; }
+function wfTrack(nombre, datos) {
+  datos = datos || {};
+  var id = nombre + '.' + Date.now() + '.' + Math.random().toString(36).slice(2, 10);
+  if (window.fbq) fbq('track', nombre, datos, {eventID: id});
+  if (!WF_CAPI) return;
+  var cuerpo = JSON.stringify({event_name: nombre, event_id: id, event_source_url: location.href,
+    custom_data: datos, fbp: wfCookie('_fbp'), fbc: wfCookie('_fbc')});
+  try {
+    if (!(navigator.sendBeacon && navigator.sendBeacon(WF_CAPI, new Blob([cuerpo], {type: 'text/plain'}))))
+      fetch(WF_CAPI, {method: 'POST', body: cuerpo, keepalive: true, mode: 'no-cors'});
+  } catch (e) {}
+}
+wfTrack('PageView');
 // Cada clic que abre WhatsApp cuenta como Contact; los de producto y el formulario de descuento, además como Lead
 document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('a[href*="wa.me/"]'); if (!a) return;
   var ev = a.dataset.evento || '', sku = ev.split('/')[1];
   var datos = sku ? {content_ids: [sku], content_name: a.dataset.titulo || '', content_type: 'product'} : {};
-  fbq('track', 'Contact', datos);
-  if (sku) fbq('track', 'Lead', datos);
+  wfTrack('Contact', datos);
+  if (sku) wfTrack('Lead', datos);
   // Intención de compra: habilita optimizar campañas de Ventas
   if (sku) {
     var p = (typeof PRODUCTOS !== 'undefined') && PRODUCTOS[sku];
     var conPrecio = /^(pedido|comprar)\//.test(ev) && p && p.precio;
-    fbq('track', 'InitiateCheckout', Object.assign({num_items: 1}, datos, conPrecio ? {value: Number(p.precio), currency: 'USD'} : {}));
+    wfTrack('InitiateCheckout', Object.assign({num_items: 1}, datos, conPrecio ? {value: Number(p.precio), currency: 'USD'} : {}));
   }
 });
 </script>
@@ -147,7 +163,7 @@ document.getElementById("f").addEventListener("submit", e => {
     v("nota") ? `Comentario: ${v("nota")}` : ""
   ].filter(Boolean).join("\n");
   if (window.goatcounter?.count) window.goatcounter.count({path: "descuento-enviado", title: v("producto"), event: true});
-  if (window.fbq) { fbq("track", "Contact", {content_name: v("producto")}); fbq("track", "Lead", {content_name: v("producto")}); fbq("track", "InitiateCheckout", {content_name: v("producto"), num_items: 1}); }
+  { wfTrack("Contact", {content_name: v("producto")}); wfTrack("Lead", {content_name: v("producto")}); wfTrack("InitiateCheckout", {content_name: v("producto"), num_items: 1}); }
   window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank");
 });
 </script>
