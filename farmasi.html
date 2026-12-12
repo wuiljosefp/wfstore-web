@@ -3,22 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Farmasi · WF Store</title>
+<title>Alma Dorada · Farmasi by WF Store</title>
 <meta name="description" content="Maquillaje Farmasi, cuidado de piel Dr. C. Tuna y suplementos Nutriplus en existencia. Envío gratis en Managua. Pedí por WhatsApp.">
-<meta property="og:title" content="Farmasi en WF Store">
+<meta property="og:title" content="Alma Dorada by WF Store">
 <meta property="og:description" content="Productos Farmasi en existencia. Envío gratis en Managua.">
 <style>
   :root { --rosa:#d6336c; --rosa-osc:#b0204f; --brand:#5410F6; --gold:#FFDE3A; --wa:#25D366; --bg:#fff5f8; --text:#2a1220; --muted:#7a6070; --linea:#f3d6e1; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
-  header { background:linear-gradient(135deg,#e0457c,var(--rosa-osc)); color:#fff; padding:12px 14px 18px; }
+  header { position:relative; color:#fff; padding:14px 14px 22px; min-height:230px; display:flex; flex-direction:column; justify-content:space-between;
+    background:linear-gradient(180deg,rgba(60,20,40,.55) 0%,rgba(60,20,40,.10) 40%,rgba(90,25,55,.25) 65%,rgba(90,20,50,.80) 100%), url(data/farmasi/portada-alma-dorada.webp) center 40%/cover no-repeat, #b0204f; }
+  @media (min-width:700px) { header { min-height:320px; } }
   .barra { display:flex; align-items:center; gap:10px; max-width:1100px; margin:0 auto; }
-  .barra img { width:40px; height:40px; border-radius:50%; background:#fff; border:2px solid var(--gold); }
+  .barra img { width:58px; height:58px; border-radius:50%; background:#fffaf0; border:2px solid #d4a72c; box-shadow:0 2px 8px rgba(0,0,0,.25); }
+  .marca { display:flex; flex-direction:column; line-height:1.1; text-shadow:0 1px 4px rgba(0,0,0,.45); }
+  .marca b { font-family:Georgia,"Times New Roman",serif; font-size:1.45rem; letter-spacing:.02em; color:#fff3cf; }
+  .marca small { font-size:.8rem; opacity:.95; letter-spacing:.04em; }
   .barra a.volver { color:#fff; text-decoration:none; font-weight:600; font-size:.9rem; margin-left:auto; background:rgba(255,255,255,.18); padding:6px 12px; border-radius:16px; }
-  .barra b { font-size:1.05rem; }
   .hero { max-width:1100px; margin:12px auto 0; }
-  .hero h1 { margin:0 0 4px; font-size:1.6rem; }
-  .hero p { margin:0; opacity:.95; }
+  .hero h1 { margin:0 0 2px; font-size:1.35rem; text-shadow:0 1px 4px rgba(0,0,0,.5); }
+  .hero p { margin:0; font-size:.92rem; text-shadow:0 1px 4px rgba(0,0,0,.6); }
   main { max-width:1100px; margin:0 auto; padding:14px; }
   .envio { background:#fff; border:1px solid var(--linea); border-radius:16px; padding:12px 14px; margin-bottom:14px; }
   .envio h2 { margin:0 0 8px; font-size:1rem; color:var(--rosa-osc); }
@@ -75,7 +79,7 @@ document.addEventListener('click', function (e) {
 </head>
 <body>
 <header>
-  <div class="barra"><img src="data/logo.webp" alt="WF Store"><b>WF Store</b><a class="volver" href="./">← Tienda</a></div>
+  <div class="barra"><img src="data/farmasi/logo-alma-dorada.webp" alt="Alma Dorada"><div class="marca"><b>Alma Dorada</b><small>by WF Store</small></div><a class="volver" href="./">← Tienda</a></div>
   <div class="hero"><h1>Farmasi</h1><p>Maquillaje, cuidado de piel y suplementos en existencia.</p></div>
 </header>
 <main>
