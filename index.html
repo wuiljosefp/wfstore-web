@@ -156,7 +156,10 @@ const CONFIG = {
   orden: ["SMARTPHONE","SMARTWATCH","AUDIO","TELEVISOR","ELECTRODOMESTICO","TABLET","COMPUTACION","GAMING","PERFUMES","BIKE","CAMARAS","MONITOR","ACCESORIOS"],
   // Productos fijos por categoría (por SKU). Si una categoría no tiene, se muestran los 3 más baratos.
   // Ejemplo: SMARTPHONE: ["4894947120909", "8806097667360", "..."]
-  fijos: {},
+  fijos: {
+    // Celulares (pedido 11 dic 2026): Galaxy A17, Galaxy A57, Itel A50CS (el más vendido), Redmi 15C
+    SMARTPHONE: ["8806097667360", "8806099052621", "4894947120909", "6932554444853"]
+  },
   ocultarCategorias: [],
   // Plataformas digitales de WF Store (las que estén vacías no se muestran)
   redes: [
@@ -265,9 +268,10 @@ function tarjeta(p, conPrecio) {
 }
 
 function elegir(items, cat) {
-  const fijos = (CONFIG.fijos[cat] || []).map(s => items.find(p => p.sku === s)).filter(Boolean);
-  if (fijos.length) return fijos.slice(0, CONFIG.porCategoria);
-  const vistos = new Set(), out = [];
+  // Primero los fijos que sigan disponibles; si Go Partners retiró alguno, se completa con los más baratos
+  const out = (CONFIG.fijos[cat] || []).map(s => items.find(p => p.sku === s)).filter(Boolean).slice(0, CONFIG.porCategoria);
+  const vistos = new Set(out.map(p => modelo(p.nombre)));
+  if (out.length === CONFIG.porCategoria) return out;
   for (const p of [...items].sort((a, b) => (tieneFoto(b) - tieneFoto(a)) || (a.precio - b.precio))) {
     const m = modelo(p.nombre);
     if (vistos.has(m)) continue;
