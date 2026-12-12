@@ -140,7 +140,7 @@ document.addEventListener('click', function (e) {
   <h3>Seguinos y escribinos</h3>
   <div class="redes" data-redes></div>
   <p id="actualizado"></p>
-  <p>Precios en dólares, sujetos a disponibilidad. Confirmá existencia y precio final por WhatsApp.</p>
+  <p>Precios en córdobas, sujetos a disponibilidad. Confirmá existencia y precio final por WhatsApp.</p>
   <p>WF Store · WhatsApp +505 7724 5711</p>
 </footer>
 <div class="modal" id="modal"><div class="caja"><button class="cerrar" aria-label="Cerrar">×</button><div id="modalCont"></div></div></div>
@@ -151,6 +151,7 @@ const CONFIG = {
   api: "https://fjmendez.app/api/c/wfstoreni",   // catálogo en vivo de Go Partners
   respaldo: "data/catalogo.json",                  // copia diaria por si la API no responde
   whatsapp: "50577245711",
+  tipoCambio: 36.6243,                               // córdobas por dólar, cambio oficial BCN (fijo en 2026)
   porCategoria: 4,
   // Orden de categorías en la página (las que no estén aquí van al final)
   orden: ["SMARTPHONE","SMARTWATCH","AUDIO","TELEVISOR","ELECTRODOMESTICO","TABLET","COMPUTACION","GAMING","PERFUMES","BIKE","CAMARAS","MONITOR","ACCESORIOS"],
@@ -183,7 +184,8 @@ document.querySelectorAll("[data-redes]").forEach(el => {
 
 const $ = s => document.querySelector(s);
 const waLink = txt => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`;
-const usd = n => "US$ " + Number(n).toLocaleString("en-US", {maximumFractionDigits: 0});
+// Precios en córdobas: dólar de Go Partners x cambio oficial del BCN, redondeado hacia arriba a la decena
+const cordobas = n => "C$ " + (Math.ceil(Number(n) * CONFIG.tipoCambio / 10) * 10).toLocaleString("en-US", {maximumFractionDigits: 0});
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const modelo = n => n.replace(/\s*\([^)]*\)\s*$/, "").trim().toUpperCase(); // quita el color para no repetir variantes
 
@@ -210,7 +212,7 @@ const NOMBRES_CAT = {};
 function mensaje(p, conPrecio, tipo) {
   if (tipo === "info") return `Hola WF Store, quiero más información de: ${p.nombre} (código ${p.sku}).`;
   return conPrecio
-    ? `Hola WF Store, quiero comprar: ${p.nombre} (código ${p.sku}) a ${usd(p.precio)}. ¿Está disponible?`
+    ? `Hola WF Store, quiero comprar: ${p.nombre} (código ${p.sku}) a ${cordobas(p.precio)}. ¿Está disponible?`
     : `Hola WF Store, quiero el precio de: ${p.nombre} (código ${p.sku}).`;
 }
 
@@ -227,7 +229,7 @@ function abrir(sku, conPrecio) {
     <div class="detalle">
       <div class="marca">${esc(p.marca)}</div>
       <h3>${esc(p.nombre)}</h3>
-      ${conPrecio ? `<div class="precio">${usd(p.precio)}</div><div class="garantia">Precio sujeto a disponibilidad</div>` : `<div class="pedido">Consultá el precio</div>`}
+      ${conPrecio ? `<div class="precio">${cordobas(p.precio)}</div><div class="garantia">Precio sujeto a disponibilidad</div>` : `<div class="pedido">Consultá el precio</div>`}
       <table class="ficha"><tbody>${filas.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
       <a class="btn" data-evento="${conPrecio ? "comprar" : "pedi-tu-precio"}/${esc(p.sku)}" data-titulo="${esc(p.nombre)}" target="_blank" rel="noopener" href="${waLink(mensaje(p, conPrecio))}">${conPrecio ? "Comprar por WhatsApp" : "Pedir precio por WhatsApp"}</a>
       <a class="btn alt" data-evento="info/${esc(p.sku)}" data-titulo="${esc(p.nombre)}" target="_blank" rel="noopener" href="${waLink(mensaje(p, conPrecio, "info"))}">Pedir más información</a>
@@ -260,7 +262,7 @@ function tarjeta(p, conPrecio) {
     <div class="info">
       <div class="marca">${esc(p.marca)}</div>
       <div class="nombre" ${ab}>${esc(p.nombre)}</div>
-      ${conPrecio ? `<div class="precio">${usd(p.precio)}</div>` : `<div class="pedido">Consultá el precio</div>`}
+      ${conPrecio ? `<div class="precio">${cordobas(p.precio)}</div>` : `<div class="pedido">Consultá el precio</div>`}
       ${p.garantia_meses ? `<div class="garantia">Garantía ${p.garantia_meses} meses</div>` : ""}
       <button class="ver" ${ab}>Ver fotos y detalles</button>
       <a class="btn ${conPrecio ? "" : "alt"}" data-evento="${conPrecio ? "pedido" : "pedi-tu-precio"}/${esc(p.sku)}" data-titulo="${esc(p.nombre)}" target="_blank" rel="noopener" href="${waLink(mensaje(p, conPrecio))}">Pedir por WhatsApp</a>
