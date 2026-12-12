@@ -131,7 +131,16 @@
     .barra .lema { display:none; }
   }
   /* Portada navideña con la imagen de la marca */
-  .portada { display:block; width:100%; height:auto; aspect-ratio:2033/774; border-radius:16px; margin:2px 0 10px; box-shadow:0 4px 14px rgba(60,20,160,.18); background:#5b1fe8; }
+  /* Portada navideña de fondo en la parte de arriba (inicio); en las listas queda la barra compacta fija */
+  header { position:relative; }
+  body:not(.en-lista) header { background:#6B16FC; padding:0 14px 14px; }
+  body.en-lista header { position:sticky; }
+  .portada-cab { margin:0 -14px; aspect-ratio:2033/774; background:#6B16FC url(data/portada-navidad.webp) center/cover no-repeat; cursor:pointer; }
+  body.en-lista .portada-cab { display:none; }
+  body:not(.en-lista) .barra { display:none; }
+  body:not(.en-lista) .caja-buscar { margin-top:4px; }
+  body:not(.en-lista) .caja-buscar input { box-shadow:0 4px 14px rgba(30,0,90,.25); }
+  @media (min-width:1128px) { .portada-cab { max-width:1100px; margin:0 auto; border-radius:0 0 18px 18px; } }
   /* Mayoristas y maquillaje Farmasi */
   .extras { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 4px; }
   .extra { display:flex; flex-direction:column; gap:4px; border-radius:16px; padding:14px; text-decoration:none; min-height:118px; box-shadow:0 2px 10px rgba(40,20,100,.08); }
@@ -150,6 +159,7 @@
 </head>
 <body>
 <header>
+  <div class="portada-cab" role="img" aria-label="WF Store · Tecnología, moda y más. Entrega en Managua y departamentos. ¡Feliz Navidad!" data-ir=""></div>
   <div class="barra">
     <button class="atras" id="atras" aria-label="Volver al inicio">‹</button>
     <img class="logo" id="logo" src="data/logo.webp" alt="WF Store" data-ir="">
@@ -157,14 +167,12 @@
       <h1 id="tituloBarra">WF Store</h1>
       <div class="lema">Tu asesor de tecnología en Nicaragua</div>
     </div>
-    <a class="wa" target="_blank" rel="noopener" data-evento="cabecera" data-titulo="WhatsApp cabecera" href="https://wa.me/50577245711">WhatsApp</a>
   </div>
   <div class="caja-buscar"><input id="q" type="search" placeholder="Buscar celulares, perfumes, TV…" autocomplete="off" enterkeyhint="search"></div>
 </header>
 <main>
   <!-- Inicio -->
   <div class="vista" id="vInicio">
-    <img class="portada" src="data/portada-navidad.webp" alt="WF Store · Tecnología, moda y más. Entrega en Managua y departamentos. ¡Feliz Navidad!" width="1600" height="609">
     <div class="badges">
       <a href="descuento.html">⭐ Pedí tu descuento especial</a>
       <span>Nuevo, sellado y con garantía</span>
