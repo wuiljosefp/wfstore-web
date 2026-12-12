@@ -1,0 +1,38 @@
+name: Actualizar precios
+
+on:
+  schedule:
+    - cron: "0 12 * * *"   # todos los días a las 6:00 a.m. de Managua
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/actualizar-precios.yml"
+      - "scripts/actualizar.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-precios
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Descargar catálogo y registrar cambios
+        run: python scripts/actualizar.py
+      - name: Guardar cambios
+        run: |
+          git config user.name "wfstore-bot"
+          git config user.email "wfstore-bot@users.noreply.github.com"
+          git add data/precios_actuales.csv data/historial_precios.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "Precios $(TZ=America/Managua date +%F)"
+          git pull --rebase origin main
+          git push
