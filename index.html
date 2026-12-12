@@ -151,7 +151,7 @@ const CONFIG = {
   api: "https://fjmendez.app/api/c/wfstoreni",   // catálogo en vivo de Go Partners
   respaldo: "data/catalogo.json",                  // copia diaria por si la API no responde
   whatsapp: "50577245711",
-  tipoCambio: 36.6243,                               // córdobas por dólar, cambio oficial BCN (fijo en 2026)
+  tipoCambio: 37,                                    // córdobas por dólar, el mismo que usa la página de Go Partners
   porCategoria: 4,
   // Orden de categorías en la página (las que no estén aquí van al final)
   orden: ["SMARTPHONE","SMARTWATCH","AUDIO","TELEVISOR","ELECTRODOMESTICO","TABLET","COMPUTACION","GAMING","PERFUMES","BIKE","CAMARAS","MONITOR","ACCESORIOS"],
@@ -184,8 +184,8 @@ document.querySelectorAll("[data-redes]").forEach(el => {
 
 const $ = s => document.querySelector(s);
 const waLink = txt => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`;
-// Precios en córdobas: dólar de Go Partners x cambio oficial del BCN, redondeado hacia arriba a la decena
-const cordobas = n => "C$ " + (Math.ceil(Number(n) * CONFIG.tipoCambio / 10) * 10).toLocaleString("en-US", {maximumFractionDigits: 0});
+// Precios en córdobas: el mismo cálculo de la página de Go Partners (dólar x 37, sin redondear a la decena)
+const cordobas = n => "C$ " + Math.round(Number(n) * CONFIG.tipoCambio).toLocaleString("en-US", {maximumFractionDigits: 0});
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const modelo = n => n.replace(/\s*\([^)]*\)\s*$/, "").trim().toUpperCase(); // quita el color para no repetir variantes
 
