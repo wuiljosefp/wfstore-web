@@ -148,8 +148,26 @@
   .extra b { font-size:1rem; }
   .extra small { font-size:.8rem; line-height:1.25; }
   .extra .cta { margin-top:auto; font-weight:700; font-size:.82rem; }
-  .extra.mayor { background:linear-gradient(135deg,#0f9d58,#0b7a43); color:#fff; }
+  .extra.mayor { background:linear-gradient(180deg,rgba(11,122,67,.15) 0%,rgba(11,122,67,.35) 35%,rgba(11,110,60,.88) 65%,#0b6e3c 100%), url(data/mayoristas.webp) center 35%/cover no-repeat, #0f9d58; color:#fff; justify-content:flex-end; }
   .extra.mayor small { color:#dcf5e6; }
+  .extra.mayor b { font-size:1.15rem; text-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .extra.mayor .ico { position:absolute; top:12px; left:12px; background:rgba(255,255,255,.92); border-radius:12px; padding:6px; font-size:1.3rem; }
+  .extra.mayor .cta { margin-top:2px; }
+  /* Animación de las tarjetas Mayoristas y Farmasi */
+  .extra { position:relative; overflow:hidden; animation:extraEntra .7s cubic-bezier(.2,1.2,.4,1) both, extraLatido 3.4s ease-in-out 1.2s infinite; transition:box-shadow .2s; }
+  .extra.farmasi { animation-delay:.15s, 2.9s; }
+  .extra > * { position:relative; z-index:1; }
+  .extra.mayor .ico { position:absolute; }
+  .extra::after { content:""; position:absolute; top:0; left:-70%; width:45%; height:100%; z-index:2; pointer-events:none;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent); transform:skewX(-18deg); animation:extraBrillo 4.5s ease-in-out 1s infinite; }
+  .extra.farmasi::after { animation-delay:3.2s; }
+  .extra .cta { display:inline-block; animation:ctaEmpuje 1.6s ease-in-out infinite; }
+  .extra:hover { box-shadow:0 8px 22px rgba(40,20,100,.22); }
+  @keyframes extraEntra { from { opacity:0; transform:translateY(24px) scale(.94); } to { opacity:1; transform:none; } }
+  @keyframes extraLatido { 0%,100% { transform:none; } 50% { transform:translateY(-3px) scale(1.025); } }
+  @keyframes extraBrillo { 0% { left:-70%; } 35%,100% { left:130%; } }
+  @keyframes ctaEmpuje { 0%,100% { transform:none; } 50% { transform:translateX(4px); } }
+  @media (prefers-reduced-motion:reduce) { .extra, .extra::after, .extra .cta { animation:none !important; } }
   .extra.farmasi { background:linear-gradient(180deg,rgba(214,51,108,0) 0%,rgba(214,51,108,.15) 30%,rgba(196,40,98,.88) 62%,#c2185b 100%), url(data/farmasi.webp) center 30%/cover no-repeat, #d6336c; color:#fff; justify-content:flex-end; }
   .extra.farmasi b { font-size:1.15rem; text-shadow:0 1px 3px rgba(0,0,0,.25); }
   .extra.farmasi small { color:#ffe3ef; }
@@ -238,9 +256,9 @@ document.addEventListener('click', function (e) {
     </div>
     <div class="titulo-sec"><h2>Categorías</h2><button data-ir="cat=TODOS">Ver todo ›</button></div>
     <div class="circulos" id="circulos"></div>
-    <button class="banner" data-ir="cat=TODOS" data-evento-ir="banner-navidad">
+    <button class="banner" data-ir="ver=navidad" data-evento-ir="banner-navidad">
       <span class="emoji">🎄</span>
-      <span><b>Ofertas de Navidad</b><small>Pagalo en cuotas con tarjeta o Credex</small></span>
+      <span><b>Ofertas de Navidad</b><small>Los más vendidos, en cuotas con tarjeta o Credex</small></span>
       <span class="ir">›</span>
     </button>
     <div class="titulo-sec"><h2>Destacados</h2><button data-ir="cat=SMARTPHONE">Ver todos ›</button></div>
@@ -305,6 +323,11 @@ const CONFIG = {
     SMARTPHONE: ["8806097667360", "8806099052621", "4894947120909", "6932554444853"]
   },
   destacados: ["4894947120909", "6932554444853", "8806097667360", "8806099052621"],
+  // Ofertas de Navidad: los más vendidos, en este orden (por SKU)
+  masVendidos: ["4894947120909", "8806097667360", "6932554444853", "8806099052621", "195950644241",
+    "6941812777558", "8806097349969", "195951258492", "6941948705371", "6942351427744",
+    "711719023760", "45496885816", "195950086690",
+    "PER-0052", "PER-0376", "PER-0373", "PER-0162", "PER-0714", "PER-0239", "PER-0985"],
   // Etiqueta sobre la foto de un producto
   etiquetas: { "4894947120909": "Más vendido" },
   // Foto de cada categoría: el SKU de un producto real. Si no hay, se elige sola una foto de la marca que más tiene.
@@ -482,7 +505,7 @@ function tarjeta(p, conPrecio = true) {
   PRODUCTOS[p.sku] = p;
   const foto = fotoChica(p) || LOGO;
   const ab = `data-abrir="${esc(p.sku)}" data-precio="${conPrecio ? 1 : 0}"`;
-  const etiqueta = CONFIG.etiquetas[p.sku];
+  const etiqueta = CONFIG.etiquetas[p.sku] || (document.body.classList.contains("en-navidad") && CONFIG.masVendidos.includes(p.sku) ? "Más vendido" : "");
   return `<div class="card">
     ${etiqueta ? `<span class="etiqueta">${esc(etiqueta)}</span>` : ""}
     <img loading="lazy" ${ab} src="${esc(foto)}" alt="${esc(p.nombre)}" onerror="this.src='${LOGO}'">
@@ -555,10 +578,11 @@ function ir(ruta, reemplazar) {
 }
 function mostrar(arriba) {
   const r = leerRuta();
-  const enLista = !!(r.cat || r.buscar);
+  const enLista = !!(r.cat || r.buscar || r.ver === "navidad");
   document.body.classList.toggle("en-lista", enLista);
+  document.body.classList.toggle("en-navidad", !r.cat && !r.buscar && r.ver === "navidad");
   $("#vInicio").hidden = enLista; $("#vLista").hidden = !enLista;
-  $("#tituloBarra").textContent = enLista ? (r.buscar ? "Buscar" : nombreCat(r.cat)) : "WF Store";
+  $("#tituloBarra").textContent = enLista ? (r.buscar ? "Buscar" : r.ver === "navidad" ? "Ofertas de Navidad" : nombreCat(r.cat)) : "WF Store";
   if (!r.buscar && document.activeElement !== $("#q")) $("#q").value = "";
   if (enLista) pintarLista(r);
   if (arriba) window.scrollTo({top: 0});
@@ -570,13 +594,17 @@ function pintarLista(r) {
     const palabras = sinAcentos(busca).split(/\s+/).filter(Boolean);
     base = ITEMS.filter(p => { const t = sinAcentos(p.nombre + " " + p.marca + " " + nombreCat(p.categoria)); return palabras.every(w => t.includes(w)); });
     titulo = `Resultados para "${busca}"`;
+  } else if (r.ver === "navidad") {
+    base = CONFIG.masVendidos.map(s => PRODUCTOS[s]).filter(Boolean);
+    titulo = "🎄 Ofertas de Navidad · Los más vendidos";
   } else {
     const c = POR_CAT[r.cat] ? r.cat : "TODOS";
     base = c === "TODOS" ? ITEMS : POR_CAT[c];
     titulo = nombreCat(c);
   }
   // Chips de categorías (para saltar sin volver al inicio)
-  const actual = busca ? "" : (POR_CAT[r.cat] ? r.cat : "TODOS");
+  const navidad = !busca && r.ver === "navidad";
+  const actual = busca || navidad ? "" : (POR_CAT[r.cat] ? r.cat : "TODOS");
   $("#chipsCat").innerHTML = [["TODOS", LOGO], ...CATS.map(c => [c, FOTO_CAT[c]])].map(([c, f]) =>
     `<button class="chip ${c === actual ? "on" : ""}" data-ir="cat=${c}"><img src="${esc(f)}" alt="" loading="lazy" onerror="this.src='${LOGO}'">${esc(c === "TODOS" ? "Todo" : nombreCat(c))}</button>`).join("");
   // Chips de marcas, de la que más tiene a la que menos
@@ -590,7 +618,7 @@ function pintarLista(r) {
        ...marcas.map(m => `<button class="chip ${m === marca ? "on" : ""}" data-ir="${esc(conMarca(m))}" data-reemplazar="1">${esc(m)} <small>${cuenta[m]}</small></button>`)].join("")
     : "";
   const lista = marca ? base.filter(p => p.marca === marca) : base;
-  estado.lista = ordenar(lista, $("#orden").value, !actual || actual === "TODOS");
+  estado.lista = navidad && $("#orden").value === "rec" ? lista : ordenar(lista, $("#orden").value, !actual || actual === "TODOS");
   estado.mostrados = 0;
   $("#lTitulo").textContent = titulo + (marca ? " · " + marca : "");
   $("#lCuenta").textContent = `${lista.length} producto${lista.length === 1 ? "" : "s"}`;
@@ -598,7 +626,7 @@ function pintarLista(r) {
   const rr = leerRuta();
   $("#lOtros").innerHTML = avisoOtros(busca ? "" : (POR_CAT[rr.cat] ? rr.cat : "TODOS"), busca);
   masProductos();
-  if (window.goatcounter?.count) window.goatcounter.count({path: busca ? "buscar/" + sinAcentos(busca).slice(0, 40) : "categoria/" + actual + (marca ? "/" + marca : ""), title: titulo, event: true});
+  if (window.goatcounter?.count) window.goatcounter.count({path: busca ? "buscar/" + sinAcentos(busca).slice(0, 40) : navidad ? "navidad" + (marca ? "/" + marca : "") : "categoria/" + actual + (marca ? "/" + marca : ""), title: titulo, event: true});
 }
 // Aviso para pedir por WhatsApp lo que no está en la página
 let TOTALES = {};
